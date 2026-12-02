@@ -7,7 +7,7 @@ export const SCHEMA_VERSION = 1;
 export const CURRENCY_SYMBOLS = ['₹', '$', '€', '£', '¥'];
 
 export const OPTIONS = {
-  style: ['glide', 'flip', 'spin', 'pop'],
+  style: ['dash', 'spin', 'toss', 'bounce'],
   direction: ['up', 'right'],
   metal: ['gold', 'silver', 'bronze'],
   finish: ['polished', 'brushed', 'matte', 'worn'],
@@ -17,7 +17,7 @@ export const OPTIONS = {
 export const SPEED = { min: 0.5, max: 2, step: 0.05 };
 
 export const DEFAULTS = Object.freeze({
-  motion: { style: 'glide', direction: 'up', speed: 1 },
+  motion: { style: 'dash', direction: 'up', speed: 1 },
   coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' },
   seed: 2026,
 });

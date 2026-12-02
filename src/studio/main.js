@@ -1,38 +1,39 @@
 // Payment Motion Studio — the app.
-// One recipe drives everything. frameAt(recipe, t) gives the pose for any
-// time, so play, pause, scrub and export all read the same source.
+// One recipe drives everything: frameAt(recipe, t) gives the exact frame for
+// any time, so playback, the exported keyframes and the tests all agree.
 
 import * as THREE from 'three';
 import { Coin } from '../core/coin.js';
 import { buildEnvironment } from '../core/environment.js';
 import { SurfaceShadows } from '../core/shadows.js';
 import { DEFAULTS, OPTIONS, CURRENCY_SYMBOLS, SCHEMA, SCHEMA_VERSION, clone, readRecipe, cleanSymbol } from './recipe.js';
-import { frameAt, durationOf, BEATS, keyframes, WORLD_H } from './motion.js';
+import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
+const OK_GREEN = '#16A34A';
 
 let recipe = clone(DEFAULTS);
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const motionPref = { reduced: reducedQuery.matches, forceFull: false };
 const calm = () => motionPref.reduced && !motionPref.forceFull;
-const state = { t: 0, playing: false, holdUntil: 0, last: 0, dirty: true };
+const state = { t: 0, playing: false, last: 0, raf: 0 };
 
 // ------------------------------------------------------------------ controls
 const COPY = {
-  style: {
-    glide: ['Glide', 'One turn, soft landing'],
-    flip: ['Flip', 'Two flips and a bounce'],
-    spin: ['Spin', 'Spins fast, then brakes'],
-    pop: ['Pop', 'Squash, pop, spring back'],
-  },
   direction: {
     up: ['Bottom to top', '<path d="M10 16V4.5M5.5 9 10 4.5 14.5 9"/>'],
     right: ['Left to right', '<path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5"/>'],
   },
+  style: {
+    dash: ['Dash', 'Straight and fast'],
+    spin: ['Spin', 'Spins as it flies'],
+    toss: ['Toss', 'Tumbles end over end'],
+    bounce: ['Bounce', 'Overshoots, springs back'],
+  },
   metal: {
     gold: ['Gold', '#FCEBB0', '#D6A646', '#8C5F16'],
     silver: ['Silver', '#FFFFFF', '#C9C9C6', '#7C7C78'],
-    bronze: ['Bronze', '#F3C9A4', '#B87447', '#6B3A1E'],
+    bronze: ['Bronze', '#EFD2A8', '#A9743F', '#5E3A1C'],
   },
   finish: { polished: 'Polished', brushed: 'Brushed', matte: 'Matte', worn: 'Worn' },
   symbol: { '₹': 'Indian rupee', $: 'Dollar', '€': 'Euro', '£': 'Pound', '¥': 'Yen' },
@@ -44,12 +45,12 @@ const COPY = {
   },
 };
 
-// Small drawn motion glyphs for the four styles: the path each one takes.
+// Small drawn glyphs: the path each animation takes.
 const GLYPHS = {
-  glide: '<path d="M3 16C9 16 11 4 18 4c4 0 6 3 4 5s-5 0-4-3" /><circle cx="27" cy="10" r="2.2"/>',
-  flip: '<path d="M3 16c3-9 7-9 8 0M11 16c2-9 7-9 8 0"/><path d="M19 16h4"/><circle cx="27" cy="16" r="2.2"/>',
-  spin: '<ellipse cx="6" cy="10" rx="4.5" ry="6"/><ellipse cx="15" cy="10" rx="2.6" ry="6"/><path d="M22 4v12"/><circle cx="28" cy="10" r="2.2"/>',
-  pop: '<circle cx="16" cy="10" r="3.4"/><path d="M16 2.5v2M16 15.5v2M8.5 10h2M21.5 10h2M10.7 4.7l1.4 1.4M21.3 15.3l-1.4-1.4M10.7 15.3l1.4-1.4M21.3 4.7l-1.4 1.4"/>',
+  dash: '<path d="M3 10h17"/><path d="M3 6.5h8M3 13.5h8" stroke-opacity=".45"/><circle cx="25.5" cy="10" r="3.2"/>',
+  spin: '<ellipse cx="7" cy="10" rx="1.4" ry="4.5"/><ellipse cx="15" cy="10" rx="3" ry="4.5"/><circle cx="25.5" cy="10" r="4.5"/>',
+  toss: '<path d="M3 16C7 4 15 2 20 9"/><ellipse cx="25.5" cy="11" rx="4.2" ry="2.2"/>',
+  bounce: '<path d="M3 10h20c3 0 3-3.5 0-3.5"/><circle cx="17.5" cy="10" r="3.2"/>',
 };
 
 function rosette() {
@@ -77,8 +78,8 @@ function radio(name, value, faceHTML, label) {
 }
 
 function buildControls() {
-  $('style').innerHTML = OPTIONS.style.map((v) => radio('style', v, `<svg class="glyph" viewBox="0 0 32 20" aria-hidden="true">${GLYPHS[v]}</svg><b>${COPY.style[v][0]}</b><span>${COPY.style[v][1]}</span>`)).join('');
   $('direction').innerHTML = OPTIONS.direction.map((v) => radio('direction', v, `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${COPY.direction[v][1]}</svg>${COPY.direction[v][0]}`)).join('');
+  $('style').innerHTML = OPTIONS.style.map((v) => radio('style', v, `<svg class="glyph" viewBox="0 0 32 20" aria-hidden="true">${GLYPHS[v]}</svg><b>${COPY.style[v][0]}</b><span>${COPY.style[v][1]}</span>`)).join('');
   $('metal').innerHTML = OPTIONS.metal.map((v) => {
     const [n, a, b, c] = COPY.metal[v];
     return radio('metal', v, `<span class="chip" style="--a:${a};--b:${b};--c:${c}" aria-hidden="true"></span>${n}`);
@@ -86,30 +87,30 @@ function buildControls() {
   $('finish').innerHTML = OPTIONS.finish.map((v) => radio('finish', v, COPY.finish[v])).join('');
   $('symbol').insertAdjacentHTML('afterbegin', CURRENCY_SYMBOLS.map((v) => radio('symbol', v, `<span aria-hidden="true">${v}</span>`, COPY.symbol[v])).join(''));
   $('design').innerHTML = OPTIONS.design.map((v) => radio('design', v, `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${COPY.design[v][1]}</svg>${COPY.design[v][0]}`)).join('');
-  $('beats').innerHTML = BEATS.map((b, i) => `<span data-at="${b.at}" class="row${i % 2}">${b.label}</span>`).join('');
 
   const on = (name, fn) => document.querySelectorAll(`input[name="${name}"]`).forEach((el) => el.addEventListener('change', () => fn(el.value)));
-  on('style', (v) => update((r) => (r.motion.style = v)));
   on('direction', (v) => update((r) => (r.motion.direction = v)));
+  on('style', (v) => update((r) => (r.motion.style = v)));
   on('metal', (v) => update((r) => (r.coin.metal = v)));
   on('finish', (v) => update((r) => (r.coin.finish = v)));
   on('design', (v) => update((r) => (r.coin.design = v)));
   on('symbol', (v) => update((r) => (r.coin.symbol = v)));
-  $('speed').addEventListener('input', (e) => update((r) => (r.motion.speed = Number(e.target.value)), { restart: false }));
-  $('speed').addEventListener('change', () => restart());
+  // Speed: update the number live, replay when the thumb is released.
+  $('speed').addEventListener('input', (e) => { recipe.motion.speed = Number(e.target.value); syncControls(); });
+  $('speed').addEventListener('change', () => play());
   let typing;
   $('initials').addEventListener('input', (e) => {
     const s = cleanSymbol(e.target.value);
     e.target.value = s;
     clearTimeout(typing);
-    typing = setTimeout(() => update((r) => (r.coin.symbol = s || CURRENCY_SYMBOLS[0])), 250);
+    typing = setTimeout(() => update((r) => (r.coin.symbol = s || CURRENCY_SYMBOLS[0])), 300);
   });
 }
 
 function syncControls() {
   const check = (name, v) => document.querySelectorAll(`input[name="${name}"]`).forEach((el) => (el.checked = el.value === v));
-  check('style', recipe.motion.style);
   check('direction', recipe.motion.direction);
+  check('style', recipe.motion.style);
   check('metal', recipe.coin.metal);
   check('finish', recipe.coin.finish);
   check('design', recipe.coin.design);
@@ -120,17 +121,18 @@ function syncControls() {
   else if (document.activeElement !== $('initials')) $('initials').value = '';
   $('speed').value = recipe.motion.speed;
   $('speed-out').textContent = `${recipe.motion.speed.toFixed(2)}× · ${durationOf(recipe).toFixed(1)} s`;
-  $('flat-coin').textContent = recipe.coin.symbol;
-  const d = durationOf(recipe);
-  for (const el of $('beats').children) el.style.left = `${((Number(el.dataset.at) / recipe.motion.speed) / d) * 100}%`;
 }
 
-function update(mutate, { restart: doRestart = true } = {}) {
+// Every change replays the animation so you see it straight away.
+function update(mutate) {
   mutate(recipe);
   syncControls();
-  stage?.setLook(recipe);
-  if (doRestart) restart();
-  else { state.t = Math.min(state.t, durationOf(recipe)); state.dirty = true; }
+  // Let the click paint first, then rebuild textures (if needed) and play.
+  requestAnimationFrame(() => {
+    stage?.setLook(recipe);
+    play();
+    scheduleWarm();
+  });
 }
 
 // ------------------------------------------------------------------ 3D stage
@@ -145,18 +147,25 @@ function createStage() {
     return null;
   }
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0xffffff, 0);
 
   const scene = new THREE.Scene();
   scene.environment = buildEnvironment(renderer, 'studio');
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);
-  const coin = new Coin({ anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), texSize: 1024, font: { serif: { family: 'Fraunces', weight: 600 }, sans: { family: '"Inter Tight"', weight: 700 } } });
+  const coin = new Coin({
+    anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()),
+    texSize: 640, // the coin is drawn ~460 device px wide; 640 keeps it sharp
+    font: { serif: { family: 'Fraunces', weight: 600 }, sans: { family: '"Inter Tight"', weight: 700 } },
+  });
   scene.add(coin.group);
   let shadows = null;
+  const size = { w: 1, h: 1 };
+  const v = new THREE.Vector3();
 
   function resize(cssW, cssH, scale) {
+    size.w = cssW;
+    size.h = cssH;
     renderer.setPixelRatio(Math.min(2, (window.devicePixelRatio || 1) * scale));
     renderer.setSize(cssW, cssH, false);
     camera.aspect = cssW / cssH;
@@ -165,16 +174,20 @@ function createStage() {
     if (shadows) scene.remove(shadows.mesh);
     shadows = new SurfaceShadows(renderer, { width: WORLD_H * camera.aspect, height: WORLD_H }, {
       color: '#2b2416',
-      contact: { shear: [0, 0], maxHeight: 1.3, falloff: 2.0, blur: 2.5, blurPasses: 3, opacity: 0.2 },
-      // fades out with height: a tossed coin does not throw a dark blob onto a lit screen
-      cast: { shear: [0.28, 0.42], maxHeight: 2.0, falloff: 1.6, blur: 3, blurPasses: 3, opacity: 0.16 },
+      contact: { shear: [0, 0], maxHeight: 1.3, falloff: 2.0, blur: 2.5, blurPasses: 2, opacity: 0.18 },
+      cast: { shear: [0.28, 0.42], maxHeight: 2.0, falloff: 1.6, blur: 3, blurPasses: 2, opacity: 0.14 },
     });
     scene.add(shadows.mesh);
   }
 
+  // World point → CSS pixels on the (unscaled) phone screen.
+  function project(x, y, z) {
+    v.set(x, y, z).project(camera);
+    return [(v.x + 1) / 2 * size.w, (1 - v.y) / 2 * size.h];
+  }
+
   function draw(f) {
     const g = coin.group;
-    g.visible = f.visible;
     g.position.set(...f.pos);
     g.rotation.set(f.rot[0], f.rot[1], f.rot[2], 'XYZ');
     g.scale.setScalar(f.scale);
@@ -184,109 +197,141 @@ function createStage() {
   }
 
   return {
-    renderer,
     resize,
     draw,
+    project,
     setLook: (r) => coin.setLook(r.coin, r.seed),
-    info: () => ({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures }),
+    warmOne: (list) => coin.warmOne(list),
+    info: () => ({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, cachedFaces: coin.cache.size }),
   };
 }
 
-// The phone is designed at 390×844 and scaled to fit the stage.
+// The phone is designed at 390×844 and scaled to fit.
+let screenPx = { w: 368, h: 822, s: 1 };
 function layoutPhone() {
   const stageEl = document.querySelector('.stage');
   const narrow = matchMedia('(max-width: 900px)').matches;
   const cs = getComputedStyle(stageEl);
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  const extra = 40 + 22 + ($('rm-note').hidden ? 0 : 40);
   const header = document.querySelector('.top').offsetHeight;
-  // On narrow screens the preview stays pinned above the controls, so it is
-  // kept to about half the height: you can see the coin while you change it.
-  const availH = narrow ? window.innerHeight * 0.46 : window.innerHeight - header - padY - extra;
+  const extra = 44 + 20 + ($('rm-note').hidden ? 0 : 36);
+  const availH = narrow ? window.innerHeight * 0.48 : window.innerHeight - header - padY - extra;
   const availW = stageEl.clientWidth - padX;
-  const s = Math.max(0.3, Math.min(1.15, availH / 844, availW / 390));
+  const s = Math.max(0.3, Math.min(1.1, availH / 844, availW / 390));
   $('phone-slot').style.setProperty('--s', s.toFixed(4));
-  if (stage) {
-    const screen = $('screen');
-    stage.resize(screen.clientWidth, screen.clientHeight, s);
-  }
-  state.dirty = true;
+  const screen = $('screen');
+  screenPx = { w: screen.clientWidth, h: screen.clientHeight, s };
+  const trail = $('trail');
+  const pr = Math.min(2, (window.devicePixelRatio || 1) * s);
+  trail.width = Math.round(screenPx.w * pr);
+  trail.height = Math.round(screenPx.h * pr);
+  trailCtx = trail.getContext('2d');
+  trailCtx.setTransform(pr, 0, 0, pr, 0, 0);
+  if (stage) stage.resize(screenPx.w, screenPx.h, s);
+  render();
 }
 
 // ------------------------------------------------------------------ frame
+let trailCtx = null;
+const TRAIL_COLOR = { gold: '214,166,70', silver: '170,170,166', bronze: '169,116,63' };
+
+// Speed trail: soft echoes of the coin along its recent path, drawn under it.
+function drawTrail(t, f) {
+  const ctx = trailCtx;
+  if (!ctx) return;
+  ctx.clearRect(0, 0, screenPx.w, screenPx.h);
+  if (!stage || f.trail < 0.04 || calm()) return;
+  const [cx, cy] = stage.project(...f.pos);
+  const [ex] = stage.project(f.pos[0] + f.scale, f.pos[1], f.pos[2]);
+  const r = Math.abs(ex - cx);
+  const rgb = TRAIL_COLOR[recipe.coin.metal];
+  ctx.save();
+  ctx.filter = `blur(${Math.round(r * 0.12)}px)`;
+  for (let k = 10; k >= 1; k--) {
+    const g = frameAt(recipe, t - (k * 0.016) / recipe.motion.speed);
+    const [x, y] = stage.project(...g.pos);
+    const a = Math.min(1, f.trail * 1.6) * 0.28 * (1 - k / 11);
+    ctx.fillStyle = `rgba(${rgb},${a.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r * (1 - k * 0.045), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// The success ring: drawn around the coin's resting place, one soft pulse.
+function drawRing(u) {
+  if (!stage) return;
+  const [cx, cy] = stage.project(REST.x, REST.y, 0.6);
+  const [ex] = stage.project(REST.x + 1, REST.y, 0.6);
+  const r = Math.abs(ex - cx) * 1.2;
+  const line = $('ring-line'), pulse = $('ring-pulse');
+  for (const c of [line, pulse]) { c.setAttribute('cx', cx.toFixed(2)); c.setAttribute('cy', cy.toFixed(2)); c.setAttribute('r', r.toFixed(2)); }
+  line.style.strokeDashoffset = (1 - u.ring).toFixed(4);
+  line.style.opacity = u.ring > 0 ? '1' : '0';
+  const p = u.pulse;
+  pulse.style.opacity = p > 0 && p < 1 ? (0.45 * (1 - p)).toFixed(3) : '0';
+  pulse.style.transform = `scale(${(1 + 0.32 * Math.sin((p * Math.PI) / 2)).toFixed(4)})`;
+  pulse.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+}
+
 function render() {
   const d = durationOf(recipe);
   const t = Math.min(state.t, d);
   const f = frameAt(recipe, t, { reducedMotion: calm() });
-  const u = f.ui;
-  // Pay button: pressed at the tap, then (bottom to top) collapses into the
-  // circle the coin grows out of; (left to right) slides away.
-  const pay = $('pay');
-  const inset = 24 + u.morph * ((390 - 22 - 48 - 58) / 2);
-  pay.style.left = pay.style.right = `${inset.toFixed(2)}px`;
-  pay.style.borderRadius = `${(18 + u.morph * 11).toFixed(2)}px`;
-  const up = recipe.motion.direction === 'up';
-  // up: the circle shrinks away under the growing coin; right: the button
-  // slides down off the screen. Neither fades in place (a half-transparent
-  // black button reads as a dead grey slab).
-  const shrink = up ? 1 - u.payOut : 1;
-  pay.style.transform = `translateY(${(up ? 0 : u.payOut * 110).toFixed(2)}px) scale(${((1 - u.press * 0.04) * shrink).toFixed(4)})`;
-  pay.style.background = u.press > 0.01 ? `rgb(${Math.round(17 + u.press * 40)},${Math.round(17 + u.press * 40)},${Math.round(16 + u.press * 38)})` : '';
-  pay.style.opacity = u.payOut >= 1 ? '0' : '1';
-  pay.firstElementChild.style.opacity = u.label.toFixed(3);
-  $('done').style.opacity = u.done.toFixed(3);
-  $('done').style.transform = `translateY(${((1 - u.done) * 10).toFixed(2)}px)`;
-  $('sending').style.opacity = u.sending.toFixed(3);
-  $('sent').style.opacity = u.sent > 0 || u.ring > 0 ? Math.max(Math.min(1, u.ring * 3), 0).toFixed(3) : '0';
-  $('sent').querySelector('div').style.opacity = u.sent.toFixed(3);
-  $('sent').querySelector('div').style.transform = `translateY(${((1 - u.sent) * 6).toFixed(2)}px)`;
-  $('mark-ring').style.strokeDashoffset = (1 - u.ring).toFixed(4);
-  $('mark-tick').style.strokeDashoffset = (1 - u.tick).toFixed(4);
-  const p = d ? t / d : 0;
-  $('scrub').value = Math.round(p * 1000);
-  $('scrub').style.setProperty('--p', `${(p * 100).toFixed(2)}%`);
-  $('time').textContent = `${t.toFixed(2)} s`;
   if (stage) stage.draw(f);
-  state.dirty = false;
+  drawTrail(t, f);
+  drawRing(f.ui);
 }
 
-function setPlaying(on) {
-  state.playing = on;
-  state.holdUntil = 0;
-  $('play').dataset.playing = String(on);
-  $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
-}
-
-function restart() {
-  state.t = 0;
-  setPlaying(true);
-  state.dirty = true;
-}
-
+// Render only while playing: nothing runs (and no battery is used) at rest.
 function tick(now) {
-  const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 0;
+  // Real elapsed time (capped only for long gaps such as a hidden tab), so the
+  // animation always takes the duration you set, even if a frame is late.
+  const dt = state.last ? Math.min(0.25, (now - state.last) / 1000) : 0;
   state.last = now;
-  if (state.playing) {
-    const d = durationOf(recipe);
-    if (state.t < d) {
-      state.t = Math.min(d, state.t + dt);
-      state.dirty = true;
-    } else if (calm()) {
-      setPlaying(false); // play once, no loop, when reduced motion is on
-    } else if (!state.holdUntil) {
-      state.holdUntil = now + 1400; // hold the finished state, then loop
-    } else if (now >= state.holdUntil) {
-      state.t = 0;
-      state.holdUntil = 0;
-      state.dirty = true;
-    }
-  }
-  if (state.dirty) render();
-  requestAnimationFrame(tick);
+  const d = durationOf(recipe);
+  state.t = Math.min(d, state.t + dt);
+  render();
+  if (state.t < d) state.raf = requestAnimationFrame(tick);
+  else stop();
 }
 
-// ------------------------------------------------------------------ export / import
+function play() {
+  cancelAnimationFrame(state.raf);
+  state.t = 0;
+  state.last = 0;
+  state.playing = true;
+  $('play-label').textContent = 'Playing';
+  $('play').setAttribute('aria-pressed', 'true');
+  state.raf = requestAnimationFrame(tick);
+}
+
+function stop() {
+  state.playing = false;
+  $('play-label').textContent = 'Play';
+  $('play').setAttribute('aria-pressed', 'false');
+}
+
+// While idle (never during playback), pre-build the coin faces the person is
+// most likely to pick next: every design and every finish for the current
+// coin. One face per slot, so the page never stalls for long.
+let warmTimer = 0;
+function scheduleWarm() {
+  clearTimeout(warmTimer);
+  warmTimer = setTimeout(function step() {
+    if (!stage) return;
+    if (state.playing) { warmTimer = setTimeout(step, 400); return; }
+    const c = recipe.coin, seed = recipe.seed;
+    const list = [];
+    for (const design of OPTIONS.design) list.push([c.finish, design, c.symbol, seed], [c.finish, design, '\u2713', seed + 1]);
+    for (const finish of OPTIONS.finish) list.push([finish, c.design, c.symbol, seed], [finish, c.design, '\u2713', seed + 1]);
+    if (stage.warmOne(list)) warmTimer = setTimeout(step, 120);
+  }, 600);
+}
+
+// ------------------------------------------------------------------ export
 export function exportObject(r = recipe) {
   const speed = r.motion.speed;
   return {
@@ -301,19 +346,18 @@ export function exportObject(r = recipe) {
     },
     keyframes: {
       fps: 60,
-      space: `Coin radius = 1 unit. Origin at the centre of the phone screen; +x right, +y up, +z towards the viewer. The screen is ${WORLD_H} units tall. Rotation in radians, Euler order XYZ.`,
+      space: `Coin radius = 1 unit. Origin at the centre of the phone screen; +x right, +y up, +z towards the viewer. The screen is ${WORLD_H} units tall. Rotation in radians, Euler order XYZ; the coin's back face (rotation y = π) carries the tick. ring and pulse are 0–1 progress of the success ring around the coin.`,
       frames: keyframes(r, 60),
     },
   };
 }
 
-function toast(msg, error = false) {
+function toast(msg) {
   const el = $('toast');
   el.textContent = msg;
-  el.classList.toggle('error', error);
   el.classList.add('show');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove('show'), 2600);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 function download() {
@@ -334,17 +378,7 @@ function applyRecipe(obj) {
   recipe = r;
   syncControls();
   stage?.setLook(recipe);
-  restart();
   return { ok: true };
-}
-
-async function importFile(file) {
-  try {
-    const res = applyRecipe(JSON.parse(await file.text()));
-    toast(res.error || 'Recipe imported', !!res.error);
-  } catch {
-    toast('That file is not valid JSON.', true);
-  }
 }
 
 // ------------------------------------------------------------------ boot
@@ -356,13 +390,14 @@ async function main() {
       document.fonts.load('600 64px Fraunces', '₹$€£¥ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'),
       document.fonts.load('700 64px "Inter Tight"', '₹$€£¥ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'),
     ]);
-  } catch { /* fonts are optional for the UI; the coin falls back to serif */ }
+  } catch { /* the coin falls back to a system serif */ }
 
+  $('ring').style.setProperty('--ok', OK_GREEN);
   stage = createStage();
   if (!stage) {
     $('fallback').hidden = false;
     $('gl').hidden = true;
-    document.querySelector('.transport').hidden = true;
+    $('play').hidden = true;
   } else {
     stage.setLook(recipe);
   }
@@ -370,46 +405,30 @@ async function main() {
   layoutPhone();
   window.addEventListener('resize', layoutPhone);
 
-  $('play').addEventListener('click', () => {
-    if (!state.playing && state.t >= durationOf(recipe)) state.t = 0;
-    setPlaying(!state.playing);
-    state.dirty = true;
-  });
-  $('scrub').addEventListener('input', (e) => {
-    setPlaying(false);
-    state.t = (Number(e.target.value) / 1000) * durationOf(recipe);
-    state.dirty = true;
-  });
+  $('play').addEventListener('click', play);
   $('export').addEventListener('click', download);
-  $('import').addEventListener('click', () => $('import-file').click());
-  $('import-file').addEventListener('change', (e) => {
-    if (e.target.files[0]) importFile(e.target.files[0]);
-    e.target.value = '';
-  });
   $('rm-toggle').addEventListener('click', () => {
     motionPref.forceFull = !motionPref.forceFull;
-    $('rm-toggle').textContent = motionPref.forceFull ? 'Show calm version' : 'Preview full motion';
-    restart();
+    $('rm-toggle').textContent = motionPref.forceFull ? 'Show calm version' : 'Show full motion';
+    play();
   });
   reducedQuery.addEventListener('change', (e) => {
     motionPref.reduced = e.matches;
     $('rm-note').hidden = !e.matches;
     layoutPhone();
-    restart();
   });
 
-  const params = new URLSearchParams(location.search);
-  const still = params.has('still'); // capture mode: no autoplay
-  setPlaying(!calm() && !still);
-  if (calm() || still) state.t = durationOf(recipe); // show the finished state
-  render();
-  requestAnimationFrame(tick);
+  const still = new URLSearchParams(location.search).has('still'); // capture mode
+  if (still) { state.t = durationOf(recipe); render(); }
+  else { play(); scheduleWarm(); }
 
-  // Test and automation hooks (used by the capture and gate scripts).
+  // Hooks for the capture and gate scripts.
   window.__pm = {
     ready: true,
     webgl: !!stage,
-    seek(t) { setPlaying(false); state.t = t; render(); },
+    seek(t) { cancelAnimationFrame(state.raf); stop(); state.t = t; render(); },
+    play,
+    isPlaying: () => state.playing,
     duration: () => durationOf(recipe),
     getRecipe: () => clone(recipe),
     setRecipe: (r) => applyRecipe({ schema: SCHEMA, version: SCHEMA_VERSION, ...r }),

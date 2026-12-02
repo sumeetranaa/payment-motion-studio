@@ -171,7 +171,25 @@ function drawLayer(size, draw) {
 
 // The symbol (₹, $, …) or the user's initials, fitted to a box of `box`
 // coin units, optically centred.
+export const TICK = '\u2713';
+
+// A bold tick drawn as a stroke: the "done" face on the coin's reverse.
+function drawTick(ctx, S, box) {
+  const u = box * S;
+  ctx.save();
+  ctx.lineWidth = 0.17 * u;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-0.36 * u, 0.02 * u);
+  ctx.lineTo(-0.1 * u, 0.27 * u);
+  ctx.lineTo(0.4 * u, -0.27 * u);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawSymbol(ctx, S, text, box, font) {
+  if (text === TICK) return drawTick(ctx, S, box);
   const probe = 100;
   ctx.font = `${font.weight} ${probe}px ${font.family}`;
   const m = ctx.measureText(text);
@@ -405,41 +423,70 @@ function tex(canvas, anisotropy, srgb = false) {
   return t;
 }
 
-// A coin whose look can be changed in place: setLook() rebuilds only what changed.
+// A coin whose look can be changed in place: setLook() rebuilds only what
+// changed, and keeps generated maps in a small cache so going back to an
+// earlier setting is instant.
 export class Coin {
-  constructor({ anisotropy = 8, texSize = 1024, font }) {
+  constructor({ anisotropy = 8, texSize = 768, font }) {
     this.anisotropy = anisotropy;
     this.texSize = texSize;
     this.font = font;
-    this.face = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1 });
+    this.cache = new Map();
+    this.front = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1 });
+    this.back = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1 });
     this.edge = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.2 });
     const pts = faceProfile();
     const nrm = profileNormals(pts);
     this.group = new THREE.Group();
     this.group.add(
-      new THREE.Mesh(revolve(pts, nrm, 256, 'front'), this.face),
-      new THREE.Mesh(revolve(pts, nrm, 256, 'back'), this.face),
+      new THREE.Mesh(revolve(pts, nrm, 192, 'front'), this.front),
+      new THREE.Mesh(revolve(pts, nrm, 192, 'back'), this.back),
       new THREE.Mesh(edgeGeometry(), this.edge),
     );
-    this.key = '';
+  }
+
+  maps(finish, design, symbol, seed) {
+    const key = [finish, design, symbol, seed].join('|');
+    let m = this.cache.get(key);
+    if (!m) {
+      const raw = drawFace({ size: this.texSize, design, symbol, finish, seed, font: this.font });
+      const orm = tex(raw.orm, this.anisotropy);
+      m = { normal: tex(raw.normal, this.anisotropy), orm, color: raw.color ? tex(raw.color, this.anisotropy, true) : null };
+      this.cache.set(key, m);
+      if (this.cache.size > 28) {
+        const [oldKey, old] = this.cache.entries().next().value;
+        for (const t of [old.normal, old.orm, old.color]) if (t) t.dispose();
+        this.cache.delete(oldKey);
+      }
+    }
+    return m;
+  }
+
+  apply(mat, m) {
+    if (mat.normalMap === m.normal) return;
+    mat.normalMap = m.normal;
+    mat.roughnessMap = m.orm;
+    mat.metalnessMap = m.orm;
+    mat.aoMap = m.orm;
+    mat.map = m.color;
+    mat.needsUpdate = true;
+  }
+
+  // Build maps ahead of time (one face per call) so later clicks are instant.
+  // Returns false when there was nothing left to build.
+  warmOne(list) {
+    for (const [finish, design, symbol, seed] of list) {
+      const key = [finish, design, symbol, seed].join('|');
+      if (!this.cache.has(key)) { this.maps(finish, design, symbol, seed); return true; }
+    }
+    return false;
   }
 
   setLook({ metal, finish, design, symbol }, seed) {
     const color = new THREE.Color().setRGB(...METALS[metal], THREE.LinearSRGBColorSpace);
-    this.face.color.copy(color);
-    this.edge.color.copy(color);
+    for (const mat of [this.front, this.back, this.edge]) mat.color.copy(color);
     this.edge.roughness = FINISHES[finish].edge;
-    const key = [finish, design, symbol, seed].join('|');
-    if (key === this.key) return;
-    this.key = key;
-    const maps = drawFace({ size: this.texSize, design, symbol, finish, seed, font: this.font });
-    for (const k of ['normalMap', 'roughnessMap', 'map']) if (this.face[k]) this.face[k].dispose();
-    const orm = tex(maps.orm, this.anisotropy);
-    this.face.normalMap = tex(maps.normal, this.anisotropy);
-    this.face.roughnessMap = orm;
-    this.face.metalnessMap = orm;
-    this.face.aoMap = orm;
-    this.face.map = maps.color ? tex(maps.color, this.anisotropy, true) : null;
-    this.face.needsUpdate = true;
+    this.apply(this.front, this.maps(finish, design, symbol, seed));
+    this.apply(this.back, this.maps(finish, design, TICK, seed + 1));
   }
 }

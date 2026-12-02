@@ -47,6 +47,30 @@ What changed as a result:
 
 The earlier M0 stills and reviews stay in `_build/passes/m0/` as the record of the direction he rejected.
 
+### 2 Dec 2026 — second correction, after seeing the GitHub page
+
+In his words (trimmed):
+
+> "I want a simple visualizer where on the left side there is a phone, on the right side there are control, and on the phone [...] it's only for the animation. No text, no nothing. You need to show that a coin is moving fastly and then turned into a tick mark [...] that payment is done [...] the coin going to move from bottom to top of the screen with some thrust [...] and the same from left to right [...] it needs to be run smoothly, and that's the only section [...] just a title [...] person can click on play [...] on export its JSON file will be automatically downloaded [...] I don't need to show any guide [...] the major thing is it's not working at all in my laptop."
+>
+> Later: "make sure that this entire thing work smoothly on devices. Very smoothly, ultra rich animation, minimal kind of animation feel I want."
+
+What changed:
+
+| Before | After |
+| --- | --- |
+| Screen showed status bar, Pay button, "Sending payment", "Payment sent", Done | Screen shows only the coin, its trail and the success ring. No text |
+| Coin rose and settled with a symbol facing up | Pull-back, fast launch with a speed trail, hard stop in the middle, flip: the coin's reverse is an embossed tick, then a green ring draws and pulses once |
+| Styles Glide, Flip, Spin, Pop | Dash, Spin, Toss, Bounce (all with thrust, all end on the tick) |
+| Subtitle, Import, timeline scrubber with beat labels | Title, Export JSON, one Play button |
+| Animation looped on its own | Plays on load and on every change; Play replays it; GPU idles at rest |
+
+**Why "it's not working at all":** GitHub Pages was set to serve the root of the
+`build` branch, not `/docs`, so the github.io address showed the README rendered
+by Jekyll (the page in his screenshot), not the studio. Fixed without needing a
+settings change: a root `index.html` that forwards to `docs/`, and `.nojekyll`.
+
+
 ---
 
 ## AI did / Sumeet decided
@@ -119,6 +143,23 @@ Measured on pass 4: 4 draw calls, 61,538 triangles, 8 textures (largest 1024 px)
 791,596 bytes transferred on load (JS 567 KB incl. three.js; fonts 205 KB), 0 third-party requests,
 export → import → frame identical (0 pixels different), axe: 0 violations.
 
+
+### M1 after the second correction — passes 7 and 8
+
+| Pass | What changed | Gates | Folder |
+| --- | --- | --- | --- |
+| 7 | New timeline (pull-back → thrust launch → hard stop → flip to tick → ring + pulse); tick face on the coin's reverse; text removed from the screen; Play button; Export downloads directly | 9/10 (G7: Symbol diff 0 at the end — correct, the end frame shows the tick side; the test now compares before the flip) | `passes/m1-07` |
+| 8 | Stronger speed trail; textures 768 → 640 px (sized to the drawn coin); faces cached and pre-built while idle, never during playback; real-time stepping so the duration you set is the duration you get | 10/10 | `passes/m1-08` |
+
+Measured (headless software GL, so not a real-device frame rate): one rendered
+frame costs about 0.4–0.7 ms of main-thread time; a never-seen design costs
+about 370 ms once (cached afterwards: 1 ms; metal changes: 0 ms).
+
+Research used for the motion (design-community guidance, not official Google
+Pay or PhonePe specs, which I could not find): UPI apps confirm with a tick;
+feedback within ~100 ms of the tap; a check drawn in 300–500 ms with ease-out and
+a slight overshoot; sequenced beats with one pulse after the check.
+
 ---
 
 ## Honest failures
@@ -168,3 +209,11 @@ export → import → frame identical (0 pixels different), axe: 0 violations.
 10. **raw.githack.com shows an "External Content Notice" page** to browsers
     before serving a repository page, which may be part of why the M0 link
     "did not work". GitHub Pages is the preview link from now on.
+11. **The GitHub link showed the README, not the product.** Pages served the
+    branch root instead of `/docs`. I had told Sumeet the right setting, but
+    the product should not depend on one setting being exactly right: a root
+    redirect now makes either setting work.
+12. **I measured the wrong thing for "smooth".** Per-frame cost was tiny; the
+    stutter a person feels came from rebuilding coin textures when a control
+    changes (about half a second). Fixed with smaller, right-sized textures, a
+    cache, and building likely next options while idle.

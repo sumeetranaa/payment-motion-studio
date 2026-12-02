@@ -4,7 +4,7 @@ import sys, os
 from PIL import Image, ImageDraw
 
 d = sys.argv[1]
-TIMES = ['0.12', '0.3', '0.6', '0.95', '1.35', '2.6']
+TIMES = ['0.1', '0.25', '0.4', '0.6', '0.95', '1.4', '2']
 
 
 def grid(rows, out, cell_w=220, label_w=70):
@@ -28,7 +28,7 @@ def grid(rows, out, cell_w=220, label_w=70):
 
 
 for direction in ['up', 'right']:
-    grid([(s, [f'{d}/motion-{direction}-{s}-{t}.png' for t in TIMES]) for s in ['glide', 'flip', 'spin', 'pop']], f'sheet-motion-{direction}.png', cell_w=200)
+    grid([(s, [f'{d}/motion-{direction}-{s}-{t}.png' for t in TIMES]) for s in ['dash', 'spin', 'toss', 'bounce']], f'sheet-motion-{direction}.png', cell_w=200)
 grid([(m, [f'{d}/look-{m}-{f}.png' for f in ['polished', 'brushed', 'matte', 'worn']]) for m in ['gold', 'silver', 'bronze']], 'sheet-looks.png', cell_w=260)
 grid([(g, [f'{d}/design-{g}-{i}.png' for i in range(4)]) for g in ['classic', 'minimal', 'guilloche', 'sunburst']], 'sheet-designs.png', cell_w=230)
 print('sheets done')
