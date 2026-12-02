@@ -96,6 +96,24 @@ on the right, JSON export. Automated harness: `scripts/pass.cjs` (screens + gate
 | 2 | Coin no longer clipped by the screen edge as it rises; "Sending payment" waits until the coin has passed; matte/brushed less plastic | 10/10 | `passes/m1-02` |
 | 3 | Gradient-dome light rig (the coin flashed between blown cream and near-black as it turned) | 9/10 (G7: Direction diff 0.41% at t=0.8 — both paths have nearly arrived; test moved to mid-travel t=0.5, recorded in QUALITY.md) | `passes/m1-03` |
 | 4 | Darker dome base, key softbox placed by computed reflection, gentle dish in the normal map so the field shows a gradient | 10/10 | `passes/m1-04` |
+| 5 | Pay button pressed at the tap, collapses into a circle the coin grows out of; left-to-right coin peeks in at the tap; Done button anchors the end; shadow fades with height; matte truly matte, browner bronze, sans symbol on Minimal; all six beats labelled; style glyphs; preview pinned on phones | 10/10 | `passes/m1-05` |
+| 6 | Removed all payment amounts (Sumeet said no payment details; reviewer caught that I still showed them); hand-off sizes matched; brushing cuts real grooves; Spin glyph redrawn; beat labels hidden on phones | 10/10 | `passes/m1-06` |
+
+**Scores (independent reviewer, stills only; E not applicable):**
+
+| | A | B | C | D | F | G | H | I | J | Mean |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pass 4 self | 4 | 3 | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 3.78 |
+| Pass 4 reviewer | 3 | 2 | 2 | 3 | 3 | 2 | 4 | 3 | 3 | 2.78 |
+| Pass 5 reviewer | 3 | 3 | 2 | 2 | 3 | 3 | 4 | 3 | 3 | 2.89 |
+| Pass 6 self | 4 | 3 | 3 | 3 | 3 | 3 | 4 | 3 | 4 | 3.33 |
+| Pass 6 reviewer | 3 | 3 | 2 | 3 | 3 | 2 | 4 | 3 | 3 | 2.89 |
+
+**Stopped after pass 6 under stop condition (d):** (1) the live site returns 404 because GitHub Pages is not enabled — only Sumeet can switch it on, and it is the likely cause of "not working at all"; (2) the reviewer caps Motion (C) at 2 and Performance (I) at 3 on every pass because it only sees stills, so the 4.3 bar cannot be reached without a person watching the motion. After Sumeet's redirect, his eyes on the moving build are worth more than more passes.
+
+**Reviewer points I disagree with, with evidence:** "the pill never becomes a circle" — it is a circle from t = 0.24 s (`passes/m1-06/ui-handoff-0.24.png`); the 0.16 s frame is mid-morph. "Styles identical for the first 0.3 s" — true and deliberate: the tap and hand-off are shared, the styles differ in travel.
+
+**Reviewer points that are fair and still open:** three different selected-state treatments in the panel; the panel reads as a stock component kit; the shadow under the resting coin reaches the "Payment sent" text; polished gold can read as brass; heavy serif initials crowd the rim.
 
 Measured on pass 4: 4 draw calls, 61,538 triangles, 8 textures (largest 1024 px),
 791,596 bytes transferred on load (JS 567 KB incl. three.js; fonts 205 KB), 0 third-party requests,

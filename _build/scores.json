@@ -1,5 +1,5 @@
 {
-  "milestone": "M0",
+  "milestone": "M1 (after correction)",
   "note": "M0 is not scored against the full rubric. Stills-only criteria A,B,D,F,G per direction.",
   "passes": [
     {
@@ -77,6 +77,68 @@
         }
       },
       "recommendation": "a"
+    },
+    {
+      "pass": "m1-04",
+      "reviewer": {
+        "A": 3,
+        "B": 2,
+        "C": 2,
+        "D": 3,
+        "F": 3,
+        "G": 2,
+        "H": 4,
+        "I": 3,
+        "J": 3
+      },
+      "mean": 2.78,
+      "gates": "10/10"
+    },
+    {
+      "pass": "m1-05",
+      "commit": "4d52ea4",
+      "reviewer": {
+        "A": 3,
+        "B": 3,
+        "C": 2,
+        "D": 2,
+        "F": 3,
+        "G": 3,
+        "H": 4,
+        "I": 3,
+        "J": 3
+      },
+      "mean": 2.89,
+      "gates": "10/10"
+    },
+    {
+      "pass": "m1-06",
+      "commit": "6ad86f7",
+      "self": {
+        "A": 4,
+        "B": 3,
+        "C": 3,
+        "D": 3,
+        "F": 3,
+        "G": 3,
+        "H": 4,
+        "I": 3,
+        "J": 4
+      },
+      "reviewer": {
+        "A": 3,
+        "B": 3,
+        "C": 2,
+        "D": 3,
+        "F": 3,
+        "G": 2,
+        "H": 4,
+        "I": 3,
+        "J": 3
+      },
+      "mean": 2.89,
+      "gates": "10/10",
+      "stop": "10(d): Pages not enabled; motion cannot be judged from stills"
     }
   ]
 }

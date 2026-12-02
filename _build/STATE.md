@@ -1,25 +1,12 @@
 # State
 
-- **Milestone:** M0 — direction study
-- **Status:** stills rendered and independently reviewed; WAITING for Sumeet to pick a direction.
-- **Do not start M1 until Sumeet answers.**
+- **Milestone:** M1, rebuilt to Sumeet's correction of 2 Dec 2026.
+- **Status:** STOPPED after pass 6 under stop condition (d). WAITING for Sumeet.
+- **Blockers only Sumeet can clear:** enable GitHub Pages (branch `build`, folder `/docs`); watch the motion and say what feels wrong.
 
-## Next actions (once Sumeet picks)
+## Gates (pass 6): G1–G11 all pass (G4 and G9 as adapted in QUALITY.md).
 
-1. Record his pick and the rejected directions in BUILD-LOG.md ("Brief and decisions" + "Corrections").
-2. Remove the fonts and theme CSS of the rejected directions; update LICENSES.md.
-3. M1 pass 1: studio shell in the chosen direction, master timeline (seekable, seeded), coin presets, payment states, sound, export, gates harness (G1–G11).
-
-## Preview note
-
-raw.githack.com shows its own "External Content Notice" page to browsers before the repo page; served bytes verified identical. GitHub Pages (branch build, /docs) is the real preview once Sumeet enables it.
-
-## Known carry-overs from the M0 review
-
-- Gold on a light ground looks pale: needs darker flags in the environment and stronger cavity contrast (if A is chosen).
-- Coin shadow on the lit phone screen reads as a smear: attenuate shadow over the emissive screen.
-
-- Coin relief text reads slightly "outlined" rather than raised; engraved rays in the field are invisible.
-- Stage composition weighted left; right third of the stage is empty.
-- Panel: bottom third empty; Graphic icons ambiguous.
-- SwiftShader prints "GPU stall due to ReadPixels" on any WebGL page in headless capture; G1 harness must filter exactly that message.
+## Next actions after Sumeet replies
+1. Record his feedback in BUILD-LOG "Corrections from Sumeet".
+2. Fix the open reviewer flaws: one selected-state style across the panel; shadow under the resting coin kept clear of the success text; gold base colour a touch warmer; lighter initials weight.
+3. Re-run `node scripts/pass.cjs _build/passes/m1-07` and a fresh review.
