@@ -2,13 +2,13 @@
 
 **Open it:** https://sumeetranaa.github.io/payment-motion-studio/
 
-Design the moment after someone pays. A 3D coin launches up the screen (or in from the left), stops in the middle and flips to show a tick, with an optional ripple in the coin's metal colour. Adjust it, press Play, and export it as a Lottie JSON animation.
+Design the moment after someone pays. A 3D coin launches up the screen (or in from the left), stops in the middle and flips to show a tick, with a choice of ripple in the coin's metal colour. Adjust it, press Play, and export it as a Lottie JSON animation.
 
 ![Payment Motion Studio](media/studio.png)
 
 ## Controls
 
-Direction · Animation (Dash, Spin, Toss, Bounce) · Speed (3 s by default) · Ripple on/off · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
+Direction · Animation (Dash, Spin, Toss, Bounce) · Speed (3 s by default) · Ripple (None, Soft, Echo, Pulse, Halo) · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
 
 ![The four animations, bottom to top](media/motion.png)
 

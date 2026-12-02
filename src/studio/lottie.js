@@ -7,7 +7,7 @@
 //  - the ripple, as a vector shape layer underneath the coin;
 //  - the beats (launch, stop, flip to tick, ripple) as standard markers.
 
-import { RIPPLE } from './ripple.js';
+import { RIPPLE_STYLES, rippleRing } from './ripple.js';
 
 const linear = (dims) => ({ i: { x: Array(dims).fill(0.5), y: Array(dims).fill(0.5) }, o: { x: Array(dims).fill(0.5), y: Array(dims).fill(0.5) } });
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -61,14 +61,18 @@ export function buildLottie({ width, height, fps, frames, ripple, markers, name 
   }
 
   // Ripple underneath the coin (later layers draw below earlier ones).
-  if (ripple) {
-    const rings = RIPPLE.rings.map((ring, n) => {
-      const look = ripple.values.map((p) => RIPPLE.at(p, n));
+  if (ripple && RIPPLE_STYLES[ripple.style].rings.length) {
+    const rings = RIPPLE_STYLES[ripple.style].rings.map((ring, n) => {
+      const look = ripple.values.map((p) => rippleRing(ripple.style, p, n));
+      const color = { a: 0, k: hexToRgb01(ripple.color) };
+      const paint = ring.w0 > 0
+        ? { ty: 'st', nm: 'stroke', c: color, o: sampled(look.map((l) => l.opacity * 100), 1), w: sampled(look.map((l) => l.width), 1), lc: 2, lj: 2, ml: 4 }
+        : { ty: 'fl', nm: 'fill', c: color, o: sampled(look.map((l) => l.opacity * 100), 1), r: 1 };
       return {
         ty: 'gr', nm: `ring ${n + 1}`,
         it: [
           { ty: 'el', d: 1, nm: 'ellipse', p: { a: 0, k: [0, 0] }, s: sampled(look.map((l) => { const d = 2 * ripple.r0 * l.scale; return [d, d]; }), 2) },
-          { ty: 'st', nm: 'stroke', c: { a: 0, k: hexToRgb01(ripple.color) }, o: sampled(look.map((l) => l.opacity * 100), 1), w: sampled(look.map((l) => l.width), 1), lc: 2, lj: 2, ml: 4 },
+          paint,
           { ty: 'tr', p: { a: 0, k: [0, 0] }, a: { a: 0, k: [0, 0] }, s: { a: 0, k: [100, 100] }, r: { a: 0, k: 0 }, o: { a: 0, k: 100 }, sk: { a: 0, k: 0 }, sa: { a: 0, k: 0 } },
         ],
       };

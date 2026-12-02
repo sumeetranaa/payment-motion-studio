@@ -76,10 +76,10 @@ button { cursor: pointer; }
 .link { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
 
 /* ---------------------------------------------------------------- panel */
-.panel { border-left: 1px solid var(--line); padding: 10px 28px 32px; overflow-y: auto; max-height: calc(100vh - 64px); position: sticky; top: 0; }
-.group { border: 0; margin: 0; padding: 15px 0; min-width: 0; border-bottom: 1px solid var(--line); }
+.panel { border-left: 1px solid var(--line); padding: 6px 28px 20px; overflow-y: auto; max-height: calc(100vh - 64px); position: sticky; top: 0; }
+.group { border: 0; margin: 0; padding: 11px 0; min-width: 0; border-bottom: 1px solid var(--line); }
 .group:last-child { border-bottom: 0; }
-.group legend, .legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font-size: 13px; font-weight: 620; color: var(--ink); }
+.group legend, .legend { float: left; width: 100%; padding: 0; margin: 0 0 8px; font-size: 13px; font-weight: 620; color: var(--ink); }
 .group legend + * , .legend + * { clear: both; }
 
 /* radio inputs stay real (keyboard + screen readers); labels are the visuals */
@@ -88,7 +88,7 @@ button { cursor: pointer; }
 .opt input:focus-visible + .face { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.cards .face { position: relative; display: grid; gap: 3px; padding: 11px 12px 12px; border: 1px solid var(--line-2); border-radius: 12px; transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+.cards .face { position: relative; display: grid; gap: 2px; padding: 9px 12px 10px; border: 1px solid var(--line-2); border-radius: 12px; transition: border-color .15s var(--ease), background-color .15s var(--ease); }
 .cards .face b { font-size: 14px; font-weight: 620; }
 .cards .glyph { position: absolute; top: 11px; right: 11px; width: 30px; height: 19px; fill: none; stroke: var(--ink-3); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .cards input:checked + .face .glyph { stroke: var(--ink); }
@@ -109,13 +109,21 @@ button { cursor: pointer; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .2s var(--ease); }
 .switch:checked { background: var(--ink); }
 .switch:checked::after { transform: translateX(16px); }
+.ripples { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ripples .face { display: grid; justify-items: center; gap: 3px; padding: 6px 2px 5px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 12.5px; font-weight: 540; color: var(--ink-2); }
+.ripples .opt:hover .face { border-color: var(--ink-3); }
+.ripples input:checked + .face { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.rglyph { width: 28px; height: 28px; fill: none; stroke: #B58A35; stroke-width: 1.2; }
+.rglyph .c { fill: #D6A646; stroke: #8C5F16; stroke-width: 1; }
+.rglyph .h { fill: #D6A646; opacity: .22; stroke: none; }
+.rglyph .x { stroke: var(--ink-3); stroke-width: 1.4; stroke-linecap: round; }
 .speed { display: flex; align-items: center; gap: 14px; }
 .speed input { flex: 1; accent-color: var(--ink); margin: 0; height: 24px; }
 .speed output { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }
 
 .metals { display: flex; gap: 8px; }
 .metals .opt { flex: 1; }
-.metals .face { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 13.5px; font-weight: 560; }
+.metals .face { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 13.5px; font-weight: 560; }
 .metals .chip { width: 22px; height: 22px; border-radius: 50%; flex: none; background: radial-gradient(circle at 32% 28%, var(--a) 0, var(--b) 62%, var(--c) 100%); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
 .metals .opt:hover .face { border-color: var(--ink-3); }
 .metals input:checked + .face { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -131,8 +139,8 @@ button { cursor: pointer; }
 .initials input.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 .designs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.designs .face { display: grid; justify-items: center; gap: 5px; padding: 9px 4px 8px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 12.5px; font-weight: 540; color: var(--ink-2); }
-.designs svg { width: 36px; height: 36px; color: var(--ink); }
+.designs .face { display: grid; justify-items: center; gap: 4px; padding: 7px 4px 6px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 12.5px; font-weight: 540; color: var(--ink-2); }
+.designs svg { width: 32px; height: 32px; color: var(--ink); }
 .designs .opt:hover .face { border-color: var(--ink-3); }
 .designs input:checked + .face { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
 

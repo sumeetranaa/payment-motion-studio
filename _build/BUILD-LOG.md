@@ -91,6 +91,20 @@ What changed:
 
 ---
 
+
+### 2 Dec 2026 — fourth correction: ripple styles instead of a toggle
+
+> "Regarding the ripple, I don't want a toggle. I want different kind of settings where we can explore different kind of animation for ripples, slow, fast, smooth, or maybe no ripple is also an option there [...] find out what are the best kind of ripple effect we can show there and add them."
+
+What changed: the on/off switch became a five-way Ripple control — **None**,
+**Soft** (one wide ring, slow, ease-out-sine; default), **Echo** (three thin rings
+in succession, sonar-like), **Pulse** (one quick sharp ring, ease-out-expo, 0.5 s
+base), **Halo** (a faint filled glow that blooms and dissolves). Each has its own
+duration, easing, ring count and weight, defined once in `src/studio/ripple.js`
+and used by both the preview and the Lottie export (stroke rings export as
+Lottie strokes; Halo exports as a Lottie fill). Old recipes with ripple true/false
+map to Soft/None.
+
 ## AI did / Sumeet decided
 
 | Pass | What the AI changed | Which decision of Sumeet's it served |
@@ -191,6 +205,8 @@ a slight overshoot; sequenced beats with one pulse after the check.
 studio's own render of the same moment. Measure: mean absolute RGB difference
 over coin/ripple pixels. Result: 0, 0, 0.06, 0 (out of 255). Player console clean;
 totalFrames equals the file's frame count.
+
+| 12–13 | Ripple styles (None, Soft, Echo, Pulse, Halo) replace the switch; panel spacing tightened so every control fits at 1440×900 (and 1920×1080; scrolls at 1366×768) | 10/10; G9 now exports Halo and matches in lottie-web at 0/255 including mid-bloom | `passes/m1-12`, `m1-13` |
 
 ---
 

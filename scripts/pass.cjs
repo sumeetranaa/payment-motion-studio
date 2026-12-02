@@ -71,6 +71,8 @@ async function shot(page, recipe, t, file, clip) {
   // Looks: metals × finishes, designs × symbols (end state).
   for (const metal of ['gold', 'silver', 'bronze']) for (const finish of ['polished', 'brushed', 'matte', 'worn']) await shot(page, merge({ coin: { metal, finish } }), end, `look-${metal}-${finish}.png`, clip);
   for (const design of ['classic', 'minimal', 'guilloche', 'sunburst']) for (const [i, symbol] of ['₹', '$', '€', 'SR'].entries()) await shot(page, merge({ coin: { design, symbol } }), end, `design-${design}-${i}.png`, clip);
+  // Ripple styles over time (dark screen, where they read best, and light).
+  for (const ripple of ['soft', 'echo', 'pulse', 'halo']) for (const t of [1.75, 1.95, 2.15, 2.4, 2.75]) await shot(page, merge({ motion: { ripple } }), t, `ripple-${ripple}-${t}.png`, clip);
   // UI states on the screen.
 
   // G7: each control changes the output.
@@ -85,7 +87,7 @@ async function shot(page, recipe, t, file, clip) {
     symbol: [{ coin: { symbol: '$' } }, 'early'], // the symbol is on the front; the end frame shows the tick side
     initials: [{ coin: { symbol: 'SR' } }, 'early'],
     design: [{ coin: { design: 'guilloche' } }, 'end'],
-    ripple: [{ motion: { ripple: false } }, 'ripple'],
+    ripple: [{ motion: { ripple: 'none' } }, 'ripple'],
   };
   for (const [k, [patch, when]] of Object.entries(variants)) {
     const img = await shot(page, merge(patch), { early: 0.35, mid: 0.8, end, ripple: 2.0 }[when], null, clip);
@@ -102,7 +104,7 @@ async function shot(page, recipe, t, file, clip) {
 
   // G9: the exported Lottie plays in the official player (lottie-web) on a
   // blank page, and its frames match the studio's own render of the same moment.
-  const custom = merge({ motion: { style: 'bounce', direction: 'right', speed: 1.35 }, coin: { metal: 'silver', finish: 'worn', design: 'sunburst', symbol: 'AK' } });
+  const custom = merge({ motion: { style: 'bounce', direction: 'right', speed: 1.35, ripple: 'halo' }, coin: { metal: 'silver', finish: 'worn', design: 'sunburst', symbol: 'AK' } });
   await page.evaluate((r) => window.__pm.setRecipe(r), custom);
   const lottie = await page.evaluate(() => window.__pm.exportLottie());
   const lottieText = JSON.stringify(lottie);

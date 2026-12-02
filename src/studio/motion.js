@@ -9,11 +9,13 @@
 //   0.56–0.80  hard stop in the middle, small overshoot, settles
 //   0.80–1.20  the coin flips; only now is its reverse an embossed tick
 //              (in flight, both faces show the currency)
-//   1.12–1.90  optional ripple: a faint ring in the coin's metal colour
-//              spreads out from behind the coin once and fades
+//   1.10–2.00  ripple (style chosen in the studio: none, soft, echo, pulse,
+//              halo) in the coin's metal colour, from behind the coin, once
 //
 // Times below are base seconds (speed 1); real time t maps to t * speed.
 // World units: coin radius = 1; the phone screen is WORLD_H units tall.
+
+import { RIPPLE_STYLES, RIPPLE_START } from './ripple.js';
 
 export const BASE_DURATION = 2.0;
 export const TIME = 1.5; // base → real seconds at 1×: 3 s by default
@@ -24,11 +26,11 @@ export const BEATS = [
   { id: 'launch', label: 'Launch', at: 0.14 },
   { id: 'stop', label: 'Stop', at: 0.56 },
   { id: 'flip', label: 'Flip to tick', at: 0.8 },
-  { id: 'ripple', label: 'Ripple', at: 1.12 },
+  { id: 'ripple', label: 'Ripple', at: 1.1 },
   { id: 'done', label: 'Done', at: 1.55 },
 ];
 
-const T = { launch: 0.14, flipA: 0.8, flipB: 1.2, rippleA: 1.12, rippleB: 1.9 };
+const T = { launch: 0.14, flipA: 0.8, flipB: 1.2 };
 
 // Resting pose: centre, a slight tilt so the light reads the relief. The
 // resting face is the coin's reverse (the tick), hence the extra half turn.
@@ -87,9 +89,10 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   const st = STYLES[recipe.motion.style];
   const start = START[dir];
 
-  // The ripple: 0 → 1 progress of one expanding, fading ring (if enabled).
+  // The ripple: 0 → 1 progress through the chosen style's own duration.
+  const rs = RIPPLE_STYLES[recipe.motion.ripple] || RIPPLE_STYLES.none;
   const ui = {
-    ripple: recipe.motion.ripple === false ? 0 : seg(b, T.rippleA, T.rippleB),
+    ripple: rs.duration ? seg(b, RIPPLE_START, RIPPLE_START + rs.duration) : 0,
   };
   // The light sweeps across the face during the flip and stops once the coin
   // has settled, so the held end frames are identical (smaller exports).

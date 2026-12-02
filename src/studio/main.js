@@ -8,7 +8,7 @@ import { buildEnvironment } from '../core/environment.js';
 import { SurfaceShadows } from '../core/shadows.js';
 import { DEFAULTS, OPTIONS, CURRENCY_SYMBOLS, SCHEMA, SCHEMA_VERSION, clone, readRecipe, cleanSymbol } from './recipe.js';
 import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST, TIME } from './motion.js';
-import { RIPPLE, RIPPLE_COLOR } from './ripple.js';
+import { RIPPLE_STYLES, RIPPLE_COLOR, rippleRing } from './ripple.js';
 import { buildLottie } from './lottie.js';
 
 const $ = (id) => document.getElementById(id);
@@ -54,6 +54,15 @@ const GLYPHS = {
   bounce: '<path d="M3 10h20c3 0 3-3.5 0-3.5"/><circle cx="17.5" cy="10" r="3.2"/>',
 };
 
+// Small drawn glyphs for the ripple styles.
+const RIPPLE_GLYPHS = {
+  none: '<circle cx="14" cy="14" r="5.5" class="c"/><path d="M5 23 23 5" class="x"/>',
+  soft: '<circle cx="14" cy="14" r="5.5" class="c"/><circle cx="14" cy="14" r="11" opacity=".55"/>',
+  echo: '<circle cx="14" cy="14" r="5.5" class="c"/><circle cx="14" cy="14" r="8.2" opacity=".7"/><circle cx="14" cy="14" r="10.6" opacity=".45"/><circle cx="14" cy="14" r="12.8" opacity=".25"/>',
+  pulse: '<circle cx="14" cy="14" r="5.5" class="c"/><circle cx="14" cy="14" r="9.5" stroke-width="2.4"/>',
+  halo: '<circle cx="14" cy="14" r="12" class="h"/><circle cx="14" cy="14" r="5.5" class="c"/>',
+};
+
 function rosette() {
   let d = '';
   for (let i = 0; i <= 120; i++) {
@@ -81,6 +90,7 @@ function radio(name, value, faceHTML, label) {
 function buildControls() {
   $('direction').innerHTML = OPTIONS.direction.map((v) => radio('direction', v, `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${COPY.direction[v][1]}</svg>${COPY.direction[v][0]}`)).join('');
   $('style').innerHTML = OPTIONS.style.map((v) => radio('style', v, `<svg class="glyph" viewBox="0 0 32 20" aria-hidden="true">${GLYPHS[v]}</svg><b>${COPY.style[v][0]}</b><span>${COPY.style[v][1]}</span>`)).join('');
+  $('ripple').innerHTML = OPTIONS.ripple.map((v) => radio('ripple', v, `<svg class="rglyph" viewBox="0 0 28 28" aria-hidden="true">${RIPPLE_GLYPHS[v]}</svg>${RIPPLE_STYLES[v].label}`)).join('');
   $('metal').innerHTML = OPTIONS.metal.map((v) => {
     const [n, a, b, c] = COPY.metal[v];
     return radio('metal', v, `<span class="chip" style="--a:${a};--b:${b};--c:${c}" aria-hidden="true"></span>${n}`);
@@ -92,11 +102,11 @@ function buildControls() {
   const on = (name, fn) => document.querySelectorAll(`input[name="${name}"]`).forEach((el) => el.addEventListener('change', () => fn(el.value)));
   on('direction', (v) => update((r) => (r.motion.direction = v)));
   on('style', (v) => update((r) => (r.motion.style = v)));
+  on('ripple', (v) => update((r) => (r.motion.ripple = v)));
   on('metal', (v) => update((r) => (r.coin.metal = v)));
   on('finish', (v) => update((r) => (r.coin.finish = v)));
   on('design', (v) => update((r) => (r.coin.design = v)));
   on('symbol', (v) => update((r) => (r.coin.symbol = v)));
-  $('ripple').addEventListener('change', (e) => update((r) => (r.motion.ripple = e.target.checked)));
   // Speed: update the number live, replay when the thumb is released.
   $('speed').addEventListener('input', (e) => { recipe.motion.speed = Number(e.target.value); syncControls(); });
   $('speed').addEventListener('change', () => play());
@@ -113,6 +123,7 @@ function syncControls() {
   const check = (name, v) => document.querySelectorAll(`input[name="${name}"]`).forEach((el) => (el.checked = el.value === v));
   check('direction', recipe.motion.direction);
   check('style', recipe.motion.style);
+  check('ripple', recipe.motion.ripple);
   check('metal', recipe.coin.metal);
   check('finish', recipe.coin.finish);
   check('design', recipe.coin.design);
@@ -122,7 +133,6 @@ function syncControls() {
   if (custom) $('initials').value = recipe.coin.symbol;
   else if (document.activeElement !== $('initials')) $('initials').value = '';
   $('speed').value = recipe.motion.speed;
-  $('ripple').checked = recipe.motion.ripple !== false;
   $('speed-out').textContent = `${recipe.motion.speed.toFixed(2)}× · ${durationOf(recipe).toFixed(1)} s`;
 }
 
@@ -320,18 +330,18 @@ function rippleGeometry() {
   return { cx, cy, r0: Math.abs(ex - cx) };
 }
 function drawRipple(ctx, p, metal) {
-  if (!stage || p <= 0 || p >= 1) return;
+  const style = recipe.motion.ripple;
+  if (!stage || p <= 0 || p >= 1 || !RIPPLE_STYLES[style]) return;
   const { cx, cy, r0 } = rippleGeometry();
   ctx.save();
-  ctx.strokeStyle = RIPPLE_COLOR[metal];
-  RIPPLE.rings.forEach((_, n) => {
-    const l = RIPPLE.at(p, n);
+  ctx.strokeStyle = ctx.fillStyle = RIPPLE_COLOR[metal];
+  RIPPLE_STYLES[style].rings.forEach((ring, n) => {
+    const l = rippleRing(style, p, n);
     if (l.opacity <= 0) return;
     ctx.globalAlpha = l.opacity;
-    ctx.lineWidth = l.width;
     ctx.beginPath();
     ctx.arc(cx, cy, r0 * l.scale, 0, Math.PI * 2);
-    ctx.stroke();
+    if (ring.w0 > 0) { ctx.lineWidth = l.width; ctx.stroke(); } else ctx.fill();
   });
   ctx.restore();
 }
@@ -432,7 +442,8 @@ async function exportLottie(onProgress) {
   // ripple geometry in composition coordinates (the composition is the phone screen)
   const sx = EXPORT.w / screenPx.w;
   const g = rippleGeometry();
-  const ripple = recipe.motion.ripple === false ? null : {
+  const ripple = recipe.motion.ripple === 'none' ? null : {
+    style: recipe.motion.ripple,
     cx: g.cx * sx, cy: g.cy * sx, r0: g.r0 * sx, color: RIPPLE_COLOR[recipe.coin.metal],
     values: list.map((f) => f.ui.ripple),
   };
@@ -451,7 +462,7 @@ async function referenceFrame(t) {
   cv.width = EXPORT.w; cv.height = EXPORT.h;
   const ctx = cv.getContext('2d');
   const sx = EXPORT.w / screenPx.w;
-  if (recipe.motion.ripple !== false && f.ui.ripple > 0) {
+  if (recipe.motion.ripple !== 'none' && f.ui.ripple > 0) {
     ctx.save(); ctx.scale(sx, sx); drawRipple(ctx, f.ui.ripple, recipe.coin.metal); ctx.restore();
   }
   if (c.w) {
