@@ -27,7 +27,25 @@ Recorded 2 Dec 2026, from the project brief.
 
 ## Corrections from Sumeet
 
-_None yet. Milestone 0 report is the first point where he reviews the work._
+### 2 Dec 2026 — after the Milestone 0 report (the redirect that defines the product)
+
+In his words (lightly trimmed from a voice note):
+
+> "I checked the preview link that you have provided me, and this entire thing is not working at all. [...] I want that once this project open, it opens directly on the screen, and on a big preview section there is [...] a mobile frame, and inside that [...] this entire thing we're going to build once somebody already tapped the pay button on the mobile, and after that, those 2-3 seconds when the payment sends, this entire project is for that 2-3 seconds. You don't need to show [...] the payment detail [...]. There are two directions for this, that either the coin going to move from bottom to top, mean slightly above and done [...] or either left to right. [...] different type of coins [...] gold, silver, bronze, and different texture [...] that coin is generally mentioned Indian rupee symbol, but you can change it to many other currency symbol, or can print any initial of yours [...] the speed of it [...] different kind of variation to pick which kind of animation [...] then you can click and export [...] very cleanly in plain white theme. [...] On the right side there are all the controls, and on the left side there is a mobile frame, and inside which there is a coin, a 3D coin. [...] he going to click on the export and get the JSON file for it. It's a simple project, don't overcomplicate it."
+
+What changed as a result:
+
+| Before (brief / M0) | After Sumeet's correction |
+| --- | --- |
+| Landing page linking to three direction studies | The site opens straight into the studio |
+| Three art directions to choose from | Plain white theme (none of A/B/C as rendered) |
+| Coin floating over a phone on a large stage; full payment screen with merchant, method, receipt | Phone frame on the left; the 3D coin lives inside the screen. Only the 2–3 seconds after Pay is tapped. No payment details |
+| Four objects (coin, banknote, card, stack) | The coin only |
+| Eight controls incl. palette, graphic, sound | Animation style, direction (bottom→top or left→right), speed, metal (gold, silver, bronze), finish/texture, symbol (₹ by default, other currencies, or your initials), coin design |
+| Export: code module + JSON recipe | Export: one JSON file |
+| Sound and vibration | Not mentioned in his description; left out to keep it simple (one line in IDEAS.md) |
+
+The earlier M0 stills and reviews stay in `_build/passes/m0/` as the record of the direction he rejected.
 
 ---
 
@@ -37,6 +55,7 @@ _None yet. Milestone 0 report is the first point where he reviews the work._
 | --- | --- | --- |
 | M0 | Pre-flight: `build` branch from `main`, project skeleton, `_build/` loop files, MIT LICENSE, LICENSES.md, `docs/.nojekyll` | Hosting and branching decisions |
 | M0 | Wrote `_build/DESIGN-SPEC.md`: three directions (Paper Studio, Night Vault, Teller's Counter), each with palette, self-hosted type pair, light rig, shape language and motion character | "Theme is free; show me three and I pick" |
+| M0→M1 | After Sumeet's correction: rebuilt as a single white studio that opens directly, phone on the left with the coin inside the screen, controls on the right, JSON export | Sumeet's correction of 2 Dec 2026 |
 | M0 | Built real rendering code rather than mock-ups: procedural coin (custom lathe, geometric edge reeding, canvas relief → normal + packed AO/roughness/metal maps), three procedural light rigs, two-layer surface shadows, a DOM payment screen and studio chrome per direction | Decision that the stills must be real renders, so the chosen direction carries straight into M1 |
 
 ---
@@ -63,6 +82,24 @@ _None yet. Milestone 0 report is the first point where he reviews the work._
 - **Not changed, on purpose:** layout, coin pose and copy are identical across the three so the comparison isolates the look. Reviewer 1 called this "re-skins"; that is the point of a controlled comparison, and the layout is a separate decision for M1.
 - **Top flaws still open (from both reviews, most serious first):** (1) A's gold is pale and low-contrast against the paper; (2) the coin's soft shadow on the phone reads as a grey smear because a lit screen does not take shadow like paper; (3) the coin overlaps the phone like a sticker, with no depth relationship; (4) dead space between the receipt rows and Done, and in the bottom 40% of the panel; (5) timeline labels small and low-contrast; Graphic icons unreadable; the numbered section labels read as a portfolio tic.
 - **Commit:** b907b70 (renders) + this log commit.
+
+### M1 (rebuilt to Sumeet's correction) — passes 1 to 4
+
+M1 restarted from Sumeet's correction of 2 Dec 2026: a white studio that opens
+directly, a phone on the left with the 3D coin inside the screen, seven controls
+on the right, JSON export. Automated harness: `scripts/pass.cjs` (screens + gates G1–G11),
+`scripts/sheets.py` (contact sheets).
+
+| Pass | What changed | Gates | Folder |
+| --- | --- | --- | --- |
+| 1 | First build of the new studio: coin with 4 designs × 4 finishes × 3 metals × any symbol; 4 motion styles × 2 directions on one pure timeline; JSON export/import; reduced-motion calm version; no-WebGL fallback | 9/10 (G5 failed: a bug in my own test, which left the metal on silver before checking that the arrow keys work) | `passes/m1-01` |
+| 2 | Coin no longer clipped by the screen edge as it rises; "Sending payment" waits until the coin has passed; matte/brushed less plastic | 10/10 | `passes/m1-02` |
+| 3 | Gradient-dome light rig (the coin flashed between blown cream and near-black as it turned) | 9/10 (G7: Direction diff 0.41% at t=0.8 — both paths have nearly arrived; test moved to mid-travel t=0.5, recorded in QUALITY.md) | `passes/m1-03` |
+| 4 | Darker dome base, key softbox placed by computed reflection, gentle dish in the normal map so the field shows a gradient | 10/10 | `passes/m1-04` |
+
+Measured on pass 4: 4 draw calls, 61,538 triangles, 8 textures (largest 1024 px),
+791,596 bytes transferred on load (JS 567 KB incl. three.js; fonts 205 KB), 0 third-party requests,
+export → import → frame identical (0 pixels different), axe: 0 violations.
 
 ---
 
@@ -94,3 +131,22 @@ _None yet. Milestone 0 report is the first point where he reviews the work._
    artefact of the test environment, not of this app. The G1 check will filter
    exactly this message and say so; the 2D canvases used for relief now also
    request `willReadFrequently`.
+7. **I built the wrong product first (M0).** The brief asked for a big studio
+   with four objects, sound, a code-module export and three art directions; I
+   delivered that faithfully, and Sumeet's reaction was that it did not work
+   for him at all. His one-paragraph description replaced it: one coin, the
+   2–3 seconds after Pay, a white page, a JSON file. The lesson for the case
+   study: a long written brief is not a substitute for the owner looking at the
+   first real screen early.
+8. **The coin's light swung between extremes (M1 passes 1–3).** A near-mirror
+   field reflects one small patch of the room, so as the coin turned it
+   flashed from blown-out cream to near-black. A bright uniform dome fixed the
+   flashing but made the gold look like matte plastic. What worked: a gradient
+   dome (dark below, light above) with a softbox placed by computing where the
+   resting coin's reflection lands, plus a very slight dish in the face's normal
+   map so the reflection spreads into a gradient.
+9. **The phone overflowed the window.** I measured the stage's height after the
+   phone had already stretched it (circular). Now measured from the window.
+10. **raw.githack.com shows an "External Content Notice" page** to browsers
+    before serving a repository page, which may be part of why the M0 link
+    "did not work". GitHub Pages is the preview link from now on.

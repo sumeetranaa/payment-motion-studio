@@ -3,26 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payment Motion Studio — work in progress</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #EFECE5; color: #1A1916; font: 15px/1.5 system-ui, sans-serif; }
-  main { max-width: 560px; padding: 48px 24px; }
-  h1 { font-size: 22px; margin: 0 0 8px; }
-  p { color: #5E594F; margin: 0 0 24px; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  a { color: inherit; display: block; padding: 14px 16px; border: 1px solid #D8D2C5; border-radius: 4px; text-decoration: none; background: #F7F5F0; }
-  a:hover, a:focus-visible { border-color: #1A1916; outline: none; }
-</style>
+<title>Payment Motion Studio</title>
+<meta name="description" content="Design the 2–3 seconds after someone taps Pay: a 3D coin animation you can tune and export as JSON.">
+<link rel="stylesheet" href="assets/studio.css">
+<link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<main>
-  <h1>Payment Motion Studio</h1>
-  <p>Work in progress. Milestone 0: three art directions, each a real render from the same code. The studio itself is not built yet.</p>
-  <ul>
-    <li><a href="m0/index.html?dir=a">Direction A — Paper Studio</a></li>
-    <li><a href="m0/index.html?dir=b">Direction B — Night Vault</a></li>
-    <li><a href="m0/index.html?dir=c">Direction C — Teller's Counter</a></li>
-  </ul>
+<header class="top">
+  <div class="title">
+    <h1>Payment Motion Studio</h1>
+    <p>The 2–3 seconds after someone taps Pay</p>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn" id="import"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V4M6.5 9.5 10 13l3.5-3.5M4 13.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-1.5"/></svg>Import</button>
+    <button type="button" class="btn btn-primary" id="export"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v9M6.5 7.5 10 4l3.5 3.5M4 13.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-1.5"/></svg>Export JSON</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+  </div>
+</header>
+
+<main class="studio">
+  <section class="stage" aria-label="Preview">
+    <div class="phone-slot" id="phone-slot">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen">
+          <div class="statusbar" aria-hidden="true">
+            <span>14:32</span>
+            <span class="sys"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="5" width="3" height="6" rx=".8"/><rect x="9.2" y="2.6" width="3" height="8.4" rx=".8"/><rect x="13.8" width="3" height="11" rx=".8"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".75" y=".75" width="20.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6" fill="currentColor"/><path d="M23 4.25v3.5a1.6 1.6 0 0 0 0-3.5Z" fill="currentColor" fill-opacity=".4"/></svg></span>
+          </div>
+          <p class="sending" id="sending" aria-hidden="true">Sending payment</p>
+          <div class="sent" id="sent" aria-hidden="true">
+            <svg class="mark" width="30" height="30" viewBox="0 0 30 30" fill="none"><circle id="mark-ring" cx="15" cy="15" r="13" stroke="currentColor" stroke-width="2" pathLength="1"/><path id="mark-tick" d="M9.5 15.5 13.3 19l7.2-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>
+            <div><b>Payment sent</b><span id="sent-amount">₹1,250</span></div>
+          </div>
+          <div class="pay" id="pay" aria-hidden="true"><span>Pay <span id="pay-amount">₹1,250</span></span></div>
+          <div class="done" id="done" aria-hidden="true">Done</div>
+          <canvas id="gl" role="img" aria-label="3D coin animation"></canvas>
+          <div class="fallback" id="fallback" hidden>
+            <div class="flat-coin" id="flat-coin">₹</div>
+            <p><b>3D preview unavailable</b>This browser could not start WebGL. Your settings and Export JSON still work.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button type="button" class="play" id="play" aria-label="Pause"><svg class="ico i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5v11M13 4.5v11"/></svg><svg class="ico i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none"/></svg></button>
+      <div class="scrub">
+        <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline position">
+        <div class="beats" id="beats" aria-hidden="true"></div>
+      </div>
+      <output class="time" id="time" aria-live="off">0.00 s</output>
+    </div>
+    <p class="rm-note" id="rm-note" hidden>Your system asks for reduced motion, so the preview shows a calm version. <button type="button" class="link" id="rm-toggle">Preview full motion</button></p>
+  </section>
+
+  <aside class="panel" aria-label="Controls">
+    <fieldset class="group">
+      <legend>Animation</legend>
+      <div class="cards" id="style"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Direction</legend>
+      <div class="seg" id="direction"></div>
+    </fieldset>
+    <div class="group">
+      <label class="legend" for="speed">Speed</label>
+      <div class="speed">
+        <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+        <output id="speed-out" for="speed">1.00× · 2.6 s</output>
+      </div>
+    </div>
+    <fieldset class="group">
+      <legend>Metal</legend>
+      <div class="metals" id="metal"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Finish</legend>
+      <div class="seg" id="finish"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Symbol</legend>
+      <div class="symbols" id="symbol">
+        <label class="initials"><span class="sr">Your initials or text, up to 3 characters</span><input type="text" id="initials" maxlength="3" placeholder="Initials" autocomplete="off" spellcheck="false"></label>
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Design</legend>
+      <div class="designs" id="design"></div>
+    </fieldset>
+  </aside>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="assets/studio.js"></script>
 </body>
 </html>

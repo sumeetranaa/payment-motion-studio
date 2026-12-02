@@ -1,0 +1,80 @@
+{
+  "G7": {
+    "pass": true,
+    "threshold": "more than 0.5% of screen pixels change by more than 24/255",
+    "diffs": {
+      "style": 0.1416,
+      "direction": 0.1052,
+      "speed": 0.1182,
+      "metal": 0.1645,
+      "finish": 0.0587,
+      "symbol": 0.0124,
+      "initials": 0.0133,
+      "design": 0.0471
+    }
+  },
+  "G8": {
+    "pass": true,
+    "pixelsDifferent": 0
+  },
+  "G9": {
+    "pass": true,
+    "pixelsDifferent": 0,
+    "sameRecipe": true,
+    "frames": 117,
+    "rejectsForeign": [
+      "This JSON was not exported from Payment Motion Studio.",
+      "This recipe was made with a newer version (v99)."
+    ]
+  },
+  "G5": {
+    "pass": true,
+    "axe": [],
+    "missingFromTabOrder": [],
+    "focusRingVisible": true,
+    "arrowKeysChangeRadios": true
+  },
+  "G6": {
+    "390": true,
+    "1440": true,
+    "1920": true,
+    "pass": true
+  },
+  "G4": {
+    "pass": true,
+    "reducedNoteShown": true,
+    "sound": "not applicable (no sound in the simplified scope)",
+    "autoplayTimeAfter1500ms": "0.40 s",
+    "recipe": "glide"
+  },
+  "G11": {
+    "pass": true,
+    "webgl": false,
+    "fallback": true
+  },
+  "G1": {
+    "pass": true,
+    "logs": [],
+    "note": "SwiftShader \"GPU stall due to ReadPixels\" filtered: emitted by headless software GL on any WebGL page"
+  },
+  "G2": {
+    "pass": true,
+    "external": []
+  },
+  "G3": {
+    "pass": true,
+    "note": "served by a plain static file server from docs/"
+  },
+  "perf": {
+    "drawCalls": 4,
+    "triangles": 61538,
+    "textures": 8,
+    "transferredBytesOnLoad": 791596,
+    "jsBytes": 567194,
+    "budgets": {
+      "drawCalls": true,
+      "triangles": true,
+      "transferred": true
+    }
+  }
+}

@@ -47,3 +47,14 @@ decision only Sumeet can make.
 
 Under 120 draw calls, under 1 million visible triangles, textures no larger
 than 2048 px, under 1.5 MB total transferred.
+
+## Scope adjustments after Sumeet's correction (2 Dec 2026)
+
+Sumeet narrowed the product to one coin, a JSON export and no sound. The
+gates and rubric stay; these items change meaning rather than being dropped:
+
+- **E Sound design and sync:** not applicable (no sound in scope). Not scored, not counted in the mean.
+- **G4:** "sound off until a gesture" is trivially met (no audio). Reduced motion is still required.
+- **G9:** the export is a JSON file. Round trip = export → import restores the identical recipe and an identical frame (0 pixels different). The clean-page code-module test no longer applies because there is no code module.
+- **H Export quality:** judged on the JSON: readable, versioned, complete settings, timeline beats and sampled keyframes a developer can use.
+- **G7 test detail:** Direction changes the path, not the end pose, so it is compared mid-travel (t = 0.5 s); the other motion controls at t = 0.8 s, look controls at the end frame.
