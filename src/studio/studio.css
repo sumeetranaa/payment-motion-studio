@@ -136,10 +136,14 @@ button { cursor: pointer; }
 .ripples .face { display: grid; justify-items: center; gap: 3px; padding: 6px 2px 5px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 12.5px; font-weight: 540; color: var(--ink-2); }
 .ripples .opt:hover .face { border-color: var(--ink-3); }
 .ripples input:checked + .face { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
-.rglyph { width: 28px; height: 28px; fill: none; stroke: #B58A35; stroke-width: 1.2; }
-.rglyph .c { fill: #D6A646; stroke: #8C5F16; stroke-width: 1; }
-.rglyph .h { fill: #D6A646; opacity: .22; stroke: none; }
+/* neutral like every other control icon; only the Metal swatches carry metal colours */
+.rglyph { width: 28px; height: 28px; fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+.rglyph .c { fill: var(--line-2); stroke: var(--ink-3); stroke-width: 1; }
+.rglyph .h { fill: var(--ink-3); opacity: .18; stroke: none; }
 .rglyph .x { stroke: var(--ink-3); stroke-width: 1.4; stroke-linecap: round; }
+.ripples input:checked + .face .rglyph { stroke: var(--ink); }
+.ripples input:checked + .face .rglyph .c { fill: var(--ink); stroke: var(--ink); }
+.ripples input:checked + .face .rglyph .h { fill: var(--ink); opacity: .2; }
 .speed { display: flex; align-items: center; gap: 14px; }
 .speed input { flex: 1; accent-color: var(--ink); margin: 0; height: 24px; }
 .speed output { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }

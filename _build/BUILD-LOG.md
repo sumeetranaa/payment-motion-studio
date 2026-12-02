@@ -118,6 +118,16 @@ y above 1 gives overshoot. It is stored in the recipe as `motion.curve` and the
 Lottie export follows it (same motion function). The solver matches CSS
 (`ease` at x = 0.5 → 0.8024).
 
+
+### 2 Dec 2026 — sixth correction: neutral control icons
+
+> "The colors you have used on the ripple setting are golden. They should not be golden. Should be in gray and black. The same kind of theme other settings are built [...] colors can only be decided through [...] gold, silver, and bronze."
+
+What changed: the Ripple control's icons are grey, and the selected one is
+black, like every other control. Metal colours appear only in the Metal
+swatches (and on the coin and its ripple on the phone, which follow the chosen
+metal).
+
 ## AI did / Sumeet decided
 
 | Pass | What the AI changed | Which decision of Sumeet's it served |
