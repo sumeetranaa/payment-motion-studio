@@ -1,18 +1,22 @@
 // The master timeline. `frameAt(recipe, t)` is a pure function: the same
 // recipe and time always give the same frame, so play, export and tests agree.
 //
-// The story, about 2 s at speed 1:
+// The story (base timings below; at the default speed 1× everything is
+// stretched by TIME = 1.5, so the whole animation takes 3 s):
 //   0.00  the coin is already on screen (feedback within 100 ms of the tap)
 //   0.00–0.14  pull-back: a small anticipation against the direction of travel
 //   0.14–0.56  launch: fast, with a speed trail
 //   0.56–0.80  hard stop in the middle, small overshoot, settles
-//   0.80–1.20  the coin flips; its reverse is an embossed tick
-//   1.15–1.55  a ring draws around it, one soft pulse
+//   0.80–1.20  the coin flips; only now is its reverse an embossed tick
+//              (in flight, both faces show the currency)
+//   1.12–1.90  optional ripple: a faint ring in the coin's metal colour
+//              spreads out from behind the coin once and fades
 //
 // Times below are base seconds (speed 1); real time t maps to t * speed.
 // World units: coin radius = 1; the phone screen is WORLD_H units tall.
 
 export const BASE_DURATION = 2.0;
+export const TIME = 1.5; // base → real seconds at 1×: 3 s by default
 export const WORLD_H = 6.6;
 
 export const BEATS = [
@@ -20,11 +24,11 @@ export const BEATS = [
   { id: 'launch', label: 'Launch', at: 0.14 },
   { id: 'stop', label: 'Stop', at: 0.56 },
   { id: 'flip', label: 'Flip to tick', at: 0.8 },
-  { id: 'ring', label: 'Ring', at: 1.15 },
+  { id: 'ripple', label: 'Ripple', at: 1.12 },
   { id: 'done', label: 'Done', at: 1.55 },
 ];
 
-const T = { launch: 0.14, flipA: 0.8, flipB: 1.2, ringA: 1.15, ringB: 1.5, pulseA: 1.3, pulseB: 1.9 };
+const T = { launch: 0.14, flipA: 0.8, flipB: 1.2, rippleA: 1.12, rippleB: 1.9 };
 
 // Resting pose: centre, a slight tilt so the light reads the relief. The
 // resting face is the coin's reverse (the tick), hence the extra half turn.
@@ -52,8 +56,13 @@ function thrustSpeed(p) {
   if (p <= 0 || p >= 1) return 0;
   return Math.exp(-6 * p);
 }
-// A decaying wobble that starts at x = 0.
-const wobble = (x, amp, freq, decay) => (x <= 0 ? 0 : amp * Math.exp(-decay * x) * Math.sin(freq * x));
+// A decaying wobble that starts at x = 0 and ends cleanly once it is too
+// small to see (so the coin comes fully to rest and held frames are identical).
+const wobble = (x, amp, freq, decay) => {
+  if (x <= 0) return 0;
+  const e = Math.exp(-decay * x);
+  return e < 0.004 ? 0 : amp * e * Math.sin(freq * x);
+};
 
 // ------------------------------------------------------------------ styles
 // Each style shapes the flight; all of them stop hard and flip to the tick.
@@ -69,26 +78,27 @@ const STYLES = {
 };
 
 export function durationOf(recipe) {
-  return BASE_DURATION / recipe.motion.speed;
+  return (BASE_DURATION * TIME) / recipe.motion.speed;
 }
 
 export function frameAt(recipe, t, { reducedMotion = false } = {}) {
-  const b = Math.max(0, t) * recipe.motion.speed;
+  const b = (Math.max(0, t) * recipe.motion.speed) / TIME;
   const dir = recipe.motion.direction;
   const st = STYLES[recipe.motion.style];
   const start = START[dir];
 
-  // The ring and its one pulse: the "done" signal (no text on the screen).
+  // The ripple: 0 → 1 progress of one expanding, fading ring (if enabled).
   const ui = {
-    ring: easeInOutCubic(seg(b, T.ringA, T.ringB)),
-    pulse: seg(b, T.pulseA, T.pulseB),
+    ripple: recipe.motion.ripple === false ? 0 : seg(b, T.rippleA, T.rippleB),
   };
-  const envRot = -0.6 + 0.9 * easeInOutSine(seg(b, T.flipA, T.pulseB));
+  // The light sweeps across the face during the flip and stops once the coin
+  // has settled, so the held end frames are identical (smaller exports).
+  const envRot = -0.6 + 0.9 * easeInOutSine(seg(b, T.flipA, T.flipB + 0.25));
 
   if (reducedMotion) {
     // Calm version: the coin is already in place; it turns to the tick gently.
     const f = easeInOutSine(seg(b, 0.3, 1.0));
-    return { pos: [REST.x, REST.y, 0.6], rot: [REST.rotX, 0.3 + (REST.rotY - 0.3) * f, 0], scale: 1, trail: 0, envRot, ui };
+    return { pos: [REST.x, REST.y, 0.6], rot: [REST.rotX, 0.3 + (REST.rotY - 0.3) * f, 0], scale: 1, trail: 0, tick: b >= 0.3, envRot, ui };
   }
 
   // 1. Pull-back (anticipation): a short move against the direction of travel.
@@ -117,11 +127,11 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   const lean = 0.35 * speed;
   const rotX = flightX + REST.rotX * tiltIn + (dir === 'up' ? -lean : 0);
   const rotY = flightY + 0.3 * tiltIn + (REST.rotY - 0.3) * fl + (dir === 'right' ? lean : 0);
-  const rotZ = wobble(b - T.flipB + 0.06, 0.05, 18, 8);
+  const rotZ = wobble(b - T.flipB + 0.06, 0.05, 18, 12);
 
   // Squash on the pull-back, a small swell as the tick lands.
   const squash = 1 - 0.06 * pull;
-  const land = 1 + wobble(b - T.flipB + 0.1, 0.05, 14, 7);
+  const land = 1 + wobble(b - T.flipB + 0.1, 0.05, 14, 11);
   // Starts a little smaller (further away) and grows into place: depth.
   const grow = 0.72 + 0.28 * easeOutCubic(seg(b, 0, tEnd));
   return {
@@ -130,12 +140,15 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
     rot: [rotX, rotY, rotZ],
     scale: squash * land * grow,
     trail: speed,
+    // The reverse shows the tick only from the final flip on; in flight both
+    // faces carry the currency (the reverse is hidden until the flip starts).
+    tick: b >= T.flipA,
     envRot,
     ui,
   };
 }
 
-// Keyframes for export: the coin's transform (plus ring and pulse progress)
+// Keyframes: the coin's transform (plus ripple progress)
 // sampled at `fps`.
 export function keyframes(recipe, fps = 60) {
   const d = durationOf(recipe);
@@ -144,7 +157,7 @@ export function keyframes(recipe, fps = 60) {
   const frames = [];
   for (let i = 0; i <= n; i++) {
     const f = frameAt(recipe, i / fps);
-    frames.push({ t: r4(i / fps), position: f.pos.map(r4), rotation: f.rot.map(r4), scale: r4(f.scale), ring: r4(f.ui.ring), pulse: r4(f.ui.pulse) });
+    frames.push({ t: r4(i / fps), position: f.pos.map(r4), rotation: f.rot.map(r4), scale: r4(f.scale), ripple: r4(f.ui.ripple) });
   }
   return frames;
 }

@@ -52,10 +52,17 @@ async function shot(page, recipe, t, file, clip) {
   const end = await page.evaluate(() => window.__pm.duration());
   await shot(page, DEFAULT, end, 'desktop-1440-end.png');
   await shot(page, DEFAULT, 0.9, 'desktop-1440-mid.png');
+  await page.click('#theme');
+  await page.waitForTimeout(500); // let the screen colour fade finish
+  await shot(page, DEFAULT, end, 'dark-end.png', clip);
+  await shot(page, DEFAULT, 2.0, 'dark-ripple.png', clip);
+  await page.click('#theme');
+  await page.waitForTimeout(500);
+  await shot(page, DEFAULT, 2.0, 'light-ripple.png', clip);
   const perf = await page.evaluate(() => window.__pm.info());
 
   // Motion frames: every style × direction at the key beats (phone screen only).
-  const times = [0.1, 0.25, 0.4, 0.6, 0.95, 1.4, 2.0];
+  const times = [0.15, 0.4, 0.6, 0.9, 1.4, 2.1, 3];
   for (const direction of ['up', 'right']) {
     for (const style of ['dash', 'spin', 'toss', 'bounce']) {
       for (const t of times) await shot(page, merge({ motion: { style, direction } }), t, `motion-${direction}-${style}-${t}.png`, clip);
@@ -68,7 +75,7 @@ async function shot(page, recipe, t, file, clip) {
 
   // G7: each control changes the output.
   const g7 = {};
-  const base = { early: await shot(page, DEFAULT, 0.35, null, clip), mid: await shot(page, DEFAULT, 0.8, null, clip), end: await shot(page, DEFAULT, end, null, clip) };
+  const base = { ripple: await shot(page, DEFAULT, 2.0, null, clip), early: await shot(page, DEFAULT, 0.35, null, clip), mid: await shot(page, DEFAULT, 0.8, null, clip), end: await shot(page, DEFAULT, end, null, clip) };
   const variants = {
     style: [{ motion: { style: 'toss' } }, 'early'],
     direction: [{ motion: { direction: 'right' } }, 'early'], // direction changes the path: compare mid-travel
@@ -78,9 +85,10 @@ async function shot(page, recipe, t, file, clip) {
     symbol: [{ coin: { symbol: '$' } }, 'early'], // the symbol is on the front; the end frame shows the tick side
     initials: [{ coin: { symbol: 'SR' } }, 'early'],
     design: [{ coin: { design: 'guilloche' } }, 'end'],
+    ripple: [{ motion: { ripple: false } }, 'ripple'],
   };
   for (const [k, [patch, when]] of Object.entries(variants)) {
-    const img = await shot(page, merge(patch), { early: 0.35, mid: 0.8, end }[when], null, clip);
+    const img = await shot(page, merge(patch), { early: 0.35, mid: 0.8, end, ripple: 2.0 }[when], null, clip);
     g7[k] = Number(diff(base[when], img).toFixed(4));
   }
   gates.G7 = { pass: Object.values(g7).every((v) => v > 0.005), threshold: 'more than 0.5% of screen pixels change by more than 24/255', diffs: g7 };
@@ -92,18 +100,54 @@ async function shot(page, recipe, t, file, clip) {
   const d8 = diff(a, b, 0);
   gates.G8 = { pass: d8 === 0, pixelsDifferent: d8 };
 
-  // G9: export → change everything → import → same recipe and same frame.
+  // G9: the exported Lottie plays in the official player (lottie-web) on a
+  // blank page, and its frames match the studio's own render of the same moment.
   const custom = merge({ motion: { style: 'bounce', direction: 'right', speed: 1.35 }, coin: { metal: 'silver', finish: 'worn', design: 'sunburst', symbol: 'AK' } });
-  const before = await shot(page, custom, 0.7, null, clip);
-  const exported = await page.evaluate(() => window.__pm.exportObject());
-  fs.writeFileSync(path.join(out, 'export-sample.json'), JSON.stringify(exported, null, 2));
-  await shot(page, DEFAULT, 0.2, null, clip);
-  const imported = await page.evaluate((o) => { const r = window.__pm.importObject(JSON.parse(JSON.stringify(o))); window.__pm.seek(0.7); return { r, recipe: window.__pm.getRecipe() }; }, exported);
-  const after = await page.screenshot({ clip });
-  const d9 = diff(before, after, 0);
-  const sameRecipe = JSON.stringify(imported.recipe) === JSON.stringify(custom);
-  const bad = await page.evaluate(() => [window.__pm.importObject({ hello: 1 }), window.__pm.importObject({ schema: 'payment-motion-studio/recipe', version: 99 })]);
-  gates.G9 = { pass: d9 === 0 && sameRecipe && !!bad[0].error && !!bad[1].error, pixelsDifferent: d9, sameRecipe, frames: exported.keyframes.frames.length, rejectsForeign: bad.map((x) => x.error) };
+  await page.evaluate((r) => window.__pm.setRecipe(r), custom);
+  const lottie = await page.evaluate(() => window.__pm.exportLottie());
+  const lottieText = JSON.stringify(lottie);
+  fs.writeFileSync(path.join(out, 'export-sample.json'), lottieText);
+  const fr = lottie.fr;
+  const checkFrames = [Math.round(0.3 * fr), Math.round(1.0 * fr), Math.round(1.75 * fr), lottie.op - 1];
+  const refs = [];
+  for (const f of checkFrames) refs.push(await page.evaluate((t) => window.__pm.referenceFrame(t), f / fr));
+  const player = await browser.newPage({ viewport: { width: lottie.w, height: lottie.h }, deviceScaleFactor: 1 });
+  const playerLogs = [];
+  player.on('console', (m) => playerLogs.push(m.type() + ': ' + m.text()));
+  player.on('pageerror', (e) => playerLogs.push('pageerror: ' + e.message));
+  await player.setContent(`<style>body{margin:0;background:#fff}</style><div id="a" style="width:${lottie.w}px;height:${lottie.h}px"></div>`);
+  await player.addScriptTag({ path: require.resolve('lottie-web/build/player/lottie_svg.min.js') });
+  await player.evaluate(async (data) => {
+    window.anim = window.lottie.loadAnimation({ container: document.getElementById('a'), renderer: 'svg', loop: false, autoplay: false, animationData: data });
+    await new Promise((res) => { if (window.anim.isLoaded) res(); else window.anim.addEventListener('DOMLoaded', res); });
+    await Promise.all([...document.querySelectorAll('image')].map((im) => new Promise((r) => { const i = new Image(); i.onload = r; i.onerror = r; i.src = im.getAttribute('href') || im.getAttribute('xlink:href'); })));
+  }, lottie);
+  const compare = [];
+  for (const [k, f] of checkFrames.entries()) {
+    await player.evaluate((f) => window.anim.goToAndStop(f, true), f);
+    await player.waitForTimeout(80);
+    const shotL = PNG.sync.read(await player.screenshot());
+    const ref = PNG.sync.read(Buffer.from(refs[k].split(',')[1], 'base64'));
+    // mean absolute difference (0-255) over pixels where either image has the coin or ripple
+    let sum = 0, n = 0;
+    for (let i = 0; i < ref.data.length; i += 4) {
+      const a = ref.data[i + 3] / 255;
+      const rr = ref.data[i] * a + 255 * (1 - a), rg = ref.data[i + 1] * a + 255 * (1 - a), rb = ref.data[i + 2] * a + 255 * (1 - a);
+      const lr = shotL.data[i], lg = shotL.data[i + 1], lb = shotL.data[i + 2];
+      if (a < 0.02 && lr > 250 && lg > 250 && lb > 250) continue;
+      sum += (Math.abs(rr - lr) + Math.abs(rg - lg) + Math.abs(rb - lb)) / 3;
+      n++;
+    }
+    compare.push({ frame: f, meanAbsDiff: Number((sum / Math.max(1, n)).toFixed(2)), pixels: n });
+    fs.writeFileSync(path.join(out, `lottie-frame-${f}.png`), PNG.sync.write(shotL));
+  }
+  const total = await player.evaluate(() => window.anim.totalFrames);
+  await player.close();
+  gates.G9 = {
+    pass: compare.every((c) => c.meanAbsDiff < 8 && c.pixels > 500) && playerLogs.length === 0 && total === lottie.op,
+    measure: 'mean absolute RGB difference (0-255) between lottie-web (svg renderer) and the studio reference, over coin/ripple pixels',
+    compare, playerLogs, totalFrames: total, fps: fr, bytes: lottieText.length, assets: lottie.assets.length, layers: lottie.layers.length,
+  };
 
   // G5: axe + keyboard reach + visible focus.
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -131,7 +175,7 @@ async function shot(page, recipe, t, file, clip) {
   const arrowWorks = await page.evaluate(() => window.__pm.getRecipe().coin.metal === 'silver');
   await page.evaluate(() => document.querySelector('input[name=metal]:checked').focus());
   await page.screenshot({ path: path.join(out, 'focus-ring.png'), clip: { x: 1040, y: 480, width: 400, height: 180 } });
-  const needed = ['export', 'play', 'style', 'direction', 'speed', 'metal', 'finish', 'symbol', 'initials', 'design'];
+  const needed = ['export', 'theme', 'play', 'direction', 'style', 'speed', 'ripple', 'metal', 'finish', 'symbol', 'initials', 'design'];
   const missing = needed.filter((k) => !reached.has(k));
   const serious = axe.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   gates.G5 = { pass: serious.length === 0 && missing.length === 0 && ringOk && arrowWorks, axe, missingFromTabOrder: missing, focusRingVisible: ringOk, arrowKeysChangeRadios: arrowWorks };

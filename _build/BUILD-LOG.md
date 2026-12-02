@@ -70,6 +70,24 @@ What changed:
 by Jekyll (the page in his screenshot), not the studio. Fixed without needing a
 settings change: a root `index.html` that forwards to `docs/`, and `.nojekyll`.
 
+### 2 Dec 2026 — third correction: ripple, faces, JSON, speed, dark mode
+
+In his words (trimmed):
+
+> "the circular ripple that appears once payment is done should not be in green color. It needs to be in same color of the coin, gold, silver and bronze [...] very minimal and slight ripple goes from all side from the center of the coin [...] in the background of the coin [...] then disappear. [...] when coin is in process, when it is in tossing or spinning, then at that time on the both side the currency needs to appear. Only on the final appearance [...] the tick mark will appear [...] check that the JSON [...] are actual, they needs to work [...] the JSON you have provided is not working [...] there is some fault in that JSON. [...] only coin will appear in that JSON with a transparent background. And the ripple [...] needs to be optional [...] by default [...] the animation going to take 3 seconds. [...] Payment motion studio title [...] minimal and plain text [...] a very minimal switch [...] in the top center [...] light mode and dark mode [...] not the pitch black, the standard dark version."
+
+What changed:
+
+| Before | After |
+| --- | --- |
+| Green ring drawn around the coin | Two faint rings in the coin's metal colour, spreading from behind the coin once and fading; on/off switch |
+| Tick on the reverse at all times (visible mid-spin) | Both faces show the currency in flight; the reverse switches to the tick only when the final flip starts |
+| Export: a settings/keyframes JSON (not an animation file: Lottie players reject it, which is almost certainly the "fault" he saw) | Export: a real Lottie animation — the coin rendered frame by frame on transparency, the ripple as vector shapes, beats as markers. Verified frame-for-frame in lottie-web on a blank page |
+| 2.0 s at 1× | 3.0 s at 1× (default) |
+| Title only | Title plus one line: set it up, export, use it in your codebase |
+| — | Light/dark switch at the top centre of the phone; dark = #1C1C1E |
+
+
 
 ---
 
@@ -161,6 +179,19 @@ Pay or PhonePe specs, which I could not find): UPI apps confirm with a tick;
 feedback within ~100 ms of the tap; a check drawn in 300–500 ms with ease-out and
 a slight overshoot; sequenced beats with one pulse after the check.
 
+### M1 after the third correction — passes 10 and 11
+
+| Pass | What changed | Gates | Folder |
+| --- | --- | --- | --- |
+| 10 | Metal-coloured ripple behind the coin (optional); currency on both faces until the final flip; Lottie export; 3 s default; subtitle; phone light/dark switch | 9/10 then 10/10: G9's first reference was rendered at 1× while the Lottie uses a 2× render scaled down, so fine scratches differed (mean 9–13/255). With the same 2× render as reference: 0–0.06/255 | `passes/m1-10` |
+| 11 | Export size: light sweep ends when the coin settles and settle wobbles end cleanly, so held frames are stored once; WebP quality 0.76. Default export 3.09 MB → 2.23 MB (74 unique of 90 frames) | 10/10 | `passes/m1-11` |
+
+**G9 now (the hard export test):** the exported Lottie is loaded into lottie-web 5.13
+(svg renderer) on a blank page; frames 9, 30, 53 and 66 are compared with the
+studio's own render of the same moment. Measure: mean absolute RGB difference
+over coin/ripple pixels. Result: 0, 0, 0.06, 0 (out of 255). Player console clean;
+totalFrames equals the file's frame count.
+
 ---
 
 ## Honest failures
@@ -218,3 +249,8 @@ a slight overshoot; sequenced beats with one pulse after the check.
     stutter a person feels came from rebuilding coin textures when a control
     changes (about half a second). Fixed with smaller, right-sized textures, a
     cache, and building likely next options while idle.
+13. **My "JSON export" was not what a designer means by an animation JSON.**
+    I exported settings plus keyframes and called it done because it
+    round-tripped in my own studio. Sumeet tried it where a designer would — a
+    Lottie player — and it failed. The test I should have run from the start is
+    the one that now gates the export: play the file in the real player.

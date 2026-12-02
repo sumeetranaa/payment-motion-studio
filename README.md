@@ -2,24 +2,28 @@
 
 **Open it:** https://sumeetranaa.github.io/payment-motion-studio/
 
-Design the two seconds after someone pays. A 3D coin launches up the screen (or in from the left), stops in the middle and turns into a tick. Adjust it, press Play, and export the result as JSON.
+Design the moment after someone pays. A 3D coin launches up the screen (or in from the left), stops in the middle and flips to show a tick, with an optional ripple in the coin's metal colour. Adjust it, press Play, and export it as a Lottie JSON animation.
 
 ![Payment Motion Studio](media/studio.png)
 
 ## Controls
 
-Direction · Animation (Dash, Spin, Toss, Bounce) · Speed · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
+Direction · Animation (Dash, Spin, Toss, Bounce) · Speed (3 s by default) · Ripple on/off · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
 
 ![The four animations, bottom to top](media/motion.png)
 
 ## The export
 
-**Export JSON** downloads `payment-motion.json`. It contains:
-- every setting;
-- the timing of each beat in milliseconds (pull back, launch, stop, flip to tick, ring, done);
-- the coin's position, rotation and scale at 60 frames per second, plus the progress of the success ring.
+**Export JSON** downloads `payment-motion.json`, a standard **Lottie** animation. It is tested in lottie-web, the official web player; the iOS and Android Lottie libraries have not been tested yet.
+- **Coin:** shown on a transparent background, rendered frame by frame at 2× and 30 fps.
+- **Ripple:** vector shapes underneath the coin.
+- **Beats:** launch, stop, flip to tick and ripple, stored as Lottie markers.
+- **Size:** about 2 MB with the default settings; busier finishes such as worn silver produce larger files.
 
-The file describes its own coordinate system, so the motion can be rebuilt in any app or engine.
+```js
+import lottie from 'lottie-web';
+lottie.loadAnimation({ container: el, path: '/payment-motion.json', renderer: 'svg', loop: false, autoplay: true });
+```
 
 ## How it was built
 

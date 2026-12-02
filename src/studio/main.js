@@ -7,10 +7,11 @@ import { Coin } from '../core/coin.js';
 import { buildEnvironment } from '../core/environment.js';
 import { SurfaceShadows } from '../core/shadows.js';
 import { DEFAULTS, OPTIONS, CURRENCY_SYMBOLS, SCHEMA, SCHEMA_VERSION, clone, readRecipe, cleanSymbol } from './recipe.js';
-import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST } from './motion.js';
+import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST, TIME } from './motion.js';
+import { RIPPLE, RIPPLE_COLOR } from './ripple.js';
+import { buildLottie } from './lottie.js';
 
 const $ = (id) => document.getElementById(id);
-const OK_GREEN = '#16A34A';
 
 let recipe = clone(DEFAULTS);
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,6 +96,7 @@ function buildControls() {
   on('finish', (v) => update((r) => (r.coin.finish = v)));
   on('design', (v) => update((r) => (r.coin.design = v)));
   on('symbol', (v) => update((r) => (r.coin.symbol = v)));
+  $('ripple').addEventListener('change', (e) => update((r) => (r.motion.ripple = e.target.checked)));
   // Speed: update the number live, replay when the thumb is released.
   $('speed').addEventListener('input', (e) => { recipe.motion.speed = Number(e.target.value); syncControls(); });
   $('speed').addEventListener('change', () => play());
@@ -120,6 +122,7 @@ function syncControls() {
   if (custom) $('initials').value = recipe.coin.symbol;
   else if (document.activeElement !== $('initials')) $('initials').value = '';
   $('speed').value = recipe.motion.speed;
+  $('ripple').checked = recipe.motion.ripple !== false;
   $('speed-out').textContent = `${recipe.motion.speed.toFixed(2)}× · ${durationOf(recipe).toFixed(1)} s`;
 }
 
@@ -186,12 +189,60 @@ function createStage() {
     return [(v.x + 1) / 2 * size.w, (1 - v.y) / 2 * size.h];
   }
 
-  function draw(f) {
+  function pose(f) {
     const g = coin.group;
     g.position.set(...f.pos);
     g.rotation.set(f.rot[0], f.rot[1], f.rot[2], 'XYZ');
     g.scale.setScalar(f.scale);
+    coin.showTick(f.tick);
     scene.environmentRotation.set(0, f.envRot, 0);
+  }
+
+  // Render frames for export: the coin only (no shadow), transparent
+  // background, at a fixed size independent of the on-screen preview.
+  // Each frame is cropped to the coin and encoded as an image.
+  async function exportFrames(list, { w, h, pr }, onProgress) {
+    const prev = { pr: renderer.getPixelRatio(), w: size.w, h: size.h, aspect: camera.aspect };
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    size.w = w; size.h = h;
+    if (shadows) shadows.mesh.visible = false;
+    const crop = document.createElement('canvas');
+    const cctx = crop.getContext('2d');
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      pose(f);
+      renderer.render(scene, camera);
+      const [cx, cy] = project(...f.pos);
+      const [ex] = project(f.pos[0] + f.scale * 1.12, f.pos[1], f.pos[2]);
+      const r = Math.abs(ex - cx);
+      // crop square around the coin, clamped to the composition
+      const x0 = Math.max(0, Math.floor((cx - r) * pr)), y0 = Math.max(0, Math.floor((cy - r) * pr));
+      const x1 = Math.min(w * pr, Math.ceil((cx + r) * pr)), y1 = Math.min(h * pr, Math.ceil((cy + r) * pr));
+      const cw = Math.max(0, x1 - x0), ch = Math.max(0, y1 - y0);
+      if (cw < 2 || ch < 2) { out.push({ url: '', x: 0, y: 0, w: 0, h: 0, scale: pr }); continue; }
+      crop.width = cw; crop.height = ch;
+      cctx.clearRect(0, 0, cw, ch);
+      cctx.drawImage(renderer.domElement, x0, y0, cw, ch, 0, 0, cw, ch);
+      let url = crop.toDataURL('image/webp', 0.76);
+      if (!url.startsWith('data:image/webp')) url = crop.toDataURL('image/png'); // browsers without WebP encoding
+      out.push({ url, x: (x0 + cw / 2) / pr, y: (y0 + ch / 2) / pr, w: cw, h: ch, scale: pr });
+      if (onProgress && i % 6 === 0) { onProgress(i / list.length); await new Promise((res) => setTimeout(res, 0)); }
+    }
+    if (shadows) shadows.mesh.visible = true;
+    renderer.setPixelRatio(prev.pr);
+    renderer.setSize(prev.w, prev.h, false);
+    camera.aspect = prev.aspect;
+    camera.updateProjectionMatrix();
+    size.w = prev.w; size.h = prev.h;
+    return out;
+  }
+
+  function draw(f) {
+    pose(f);
     shadows.update(scene);
     renderer.render(scene, camera);
   }
@@ -200,6 +251,7 @@ function createStage() {
     resize,
     draw,
     project,
+    exportFrames,
     setLook: (r) => coin.setLook(r.coin, r.seed),
     warmOne: (list) => coin.warmOne(list),
     info: () => ({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, cachedFaces: coin.cache.size }),
@@ -260,20 +312,28 @@ function drawTrail(t, f) {
   ctx.restore();
 }
 
-// The success ring: drawn around the coin's resting place, one soft pulse.
-function drawRing(u) {
-  if (!stage) return;
+// The ripple: drawn on the canvas *under* the coin, so it spreads out from
+// behind it. Same look as the exported Lottie (see ripple.js).
+function rippleGeometry() {
   const [cx, cy] = stage.project(REST.x, REST.y, 0.6);
   const [ex] = stage.project(REST.x + 1, REST.y, 0.6);
-  const r = Math.abs(ex - cx) * 1.2;
-  const line = $('ring-line'), pulse = $('ring-pulse');
-  for (const c of [line, pulse]) { c.setAttribute('cx', cx.toFixed(2)); c.setAttribute('cy', cy.toFixed(2)); c.setAttribute('r', r.toFixed(2)); }
-  line.style.strokeDashoffset = (1 - u.ring).toFixed(4);
-  line.style.opacity = u.ring > 0 ? '1' : '0';
-  const p = u.pulse;
-  pulse.style.opacity = p > 0 && p < 1 ? (0.45 * (1 - p)).toFixed(3) : '0';
-  pulse.style.transform = `scale(${(1 + 0.32 * Math.sin((p * Math.PI) / 2)).toFixed(4)})`;
-  pulse.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+  return { cx, cy, r0: Math.abs(ex - cx) };
+}
+function drawRipple(ctx, p, metal) {
+  if (!stage || p <= 0 || p >= 1) return;
+  const { cx, cy, r0 } = rippleGeometry();
+  ctx.save();
+  ctx.strokeStyle = RIPPLE_COLOR[metal];
+  RIPPLE.rings.forEach((_, n) => {
+    const l = RIPPLE.at(p, n);
+    if (l.opacity <= 0) return;
+    ctx.globalAlpha = l.opacity;
+    ctx.lineWidth = l.width;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r0 * l.scale, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+  ctx.restore();
 }
 
 function render() {
@@ -282,7 +342,7 @@ function render() {
   const f = frameAt(recipe, t, { reducedMotion: calm() });
   if (stage) stage.draw(f);
   drawTrail(t, f);
-  drawRing(f.ui);
+  drawRipple(trailCtx, f.ui.ripple, recipe.coin.metal);
 }
 
 // Render only while playing: nothing runs (and no battery is used) at rest.
@@ -360,16 +420,75 @@ function toast(msg) {
   toast.timer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-function download() {
-  const blob = new Blob([JSON.stringify(exportObject(), null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'payment-motion.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('payment-motion.json downloaded');
+// Build the Lottie animation for the current recipe.
+const EXPORT = { fps: 30, w: 368, h: 822, pr: 2 };
+async function exportLottie(onProgress) {
+  const d = durationOf(recipe);
+  const n = Math.round(d * EXPORT.fps);
+  const list = [];
+  for (let i = 0; i < n; i++) list.push(frameAt(recipe, i / EXPORT.fps));
+  const frames = await stage.exportFrames(list, EXPORT, onProgress);
+  render(); // restore the on-screen frame
+  // ripple geometry in composition coordinates (the composition is the phone screen)
+  const sx = EXPORT.w / screenPx.w;
+  const g = rippleGeometry();
+  const ripple = recipe.motion.ripple === false ? null : {
+    cx: g.cx * sx, cy: g.cy * sx, r0: g.r0 * sx, color: RIPPLE_COLOR[recipe.coin.metal],
+    values: list.map((f) => f.ui.ripple),
+  };
+  const markers = BEATS.map((b) => ({ frame: Math.round(((b.at * TIME) / recipe.motion.speed) * EXPORT.fps), label: b.label }));
+  return buildLottie({ width: EXPORT.w, height: EXPORT.h, fps: EXPORT.fps, frames, ripple, markers, name: `Payment motion — ${recipe.motion.style}, ${recipe.motion.direction === 'up' ? 'bottom to top' : 'left to right'}` });
+}
+
+// Reference image for the export test: one frame of the composition drawn the
+// same way (coin crop + ripple) but straight from the renderer, at 1×.
+async function referenceFrame(t) {
+  const f = frameAt(recipe, t);
+  // same 2× render as the export, scaled down the way a player draws it
+  const [c] = await stage.exportFrames([f], EXPORT);
+  render();
+  const cv = document.createElement('canvas');
+  cv.width = EXPORT.w; cv.height = EXPORT.h;
+  const ctx = cv.getContext('2d');
+  const sx = EXPORT.w / screenPx.w;
+  if (recipe.motion.ripple !== false && f.ui.ripple > 0) {
+    ctx.save(); ctx.scale(sx, sx); drawRipple(ctx, f.ui.ripple, recipe.coin.metal); ctx.restore();
+  }
+  if (c.w) {
+    const img = new Image();
+    img.src = c.url;
+    await img.decode();
+    const w = c.w / c.scale, h = c.h / c.scale;
+    ctx.drawImage(img, c.x - w / 2, c.y - h / 2, w, h);
+  }
+  return cv.toDataURL('image/png');
+}
+
+let exporting = false;
+async function download() {
+  if (exporting || !stage) return;
+  exporting = true;
+  const btn = $('export');
+  const label = btn.lastChild;
+  const original = label.textContent;
+  btn.setAttribute('aria-busy', 'true');
+  try {
+    const lottie = await exportLottie((p) => { label.textContent = `Preparing ${Math.round(p * 100)}%`; });
+    const text = JSON.stringify(lottie);
+    const blob = new Blob([text], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'payment-motion.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`payment-motion.json downloaded · ${(blob.size / 1048576).toFixed(1)} MB`);
+  } finally {
+    label.textContent = original;
+    btn.removeAttribute('aria-busy');
+    exporting = false;
+  }
 }
 
 function applyRecipe(obj) {
@@ -392,7 +511,6 @@ async function main() {
     ]);
   } catch { /* the coin falls back to a system serif */ }
 
-  $('ring').style.setProperty('--ok', OK_GREEN);
   stage = createStage();
   if (!stage) {
     $('fallback').hidden = false;
@@ -406,6 +524,12 @@ async function main() {
   window.addEventListener('resize', layoutPhone);
 
   $('play').addEventListener('click', play);
+  $('theme').addEventListener('click', () => {
+    const dark = !$('screen').classList.contains('dark');
+    $('screen').classList.toggle('dark', dark);
+    $('theme').setAttribute('aria-pressed', String(dark));
+    $('theme').setAttribute('aria-label', dark ? 'Switch the phone to light' : 'Switch the phone to dark');
+  });
   $('export').addEventListener('click', download);
   $('rm-toggle').addEventListener('click', () => {
     motionPref.forceFull = !motionPref.forceFull;
@@ -433,6 +557,8 @@ async function main() {
     getRecipe: () => clone(recipe),
     setRecipe: (r) => applyRecipe({ schema: SCHEMA, version: SCHEMA_VERSION, ...r }),
     exportObject: () => exportObject(),
+    exportLottie: () => exportLottie(),
+    referenceFrame: (t) => referenceFrame(t),
     importObject: (o) => applyRecipe(o),
     info: () => (stage ? stage.info() : null),
   };

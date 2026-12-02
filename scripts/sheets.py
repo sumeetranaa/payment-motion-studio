@@ -4,7 +4,7 @@ import sys, os
 from PIL import Image, ImageDraw
 
 d = sys.argv[1]
-TIMES = ['0.1', '0.25', '0.4', '0.6', '0.95', '1.4', '2']
+TIMES = ['0.15', '0.4', '0.6', '0.9', '1.4', '2.1', '3']
 
 
 def grid(rows, out, cell_w=220, label_w=70):

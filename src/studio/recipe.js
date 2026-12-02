@@ -17,7 +17,7 @@ export const OPTIONS = {
 export const SPEED = { min: 0.5, max: 2, step: 0.05 };
 
 export const DEFAULTS = Object.freeze({
-  motion: { style: 'dash', direction: 'up', speed: 1 },
+  motion: { style: 'dash', direction: 'up', speed: 1, ripple: true },
   coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' },
   seed: 2026,
 });
@@ -46,6 +46,7 @@ export function readRecipe(obj) {
   r.motion.direction = pick(m.direction, OPTIONS.direction, r.motion.direction);
   const sp = Number(m.speed);
   r.motion.speed = Number.isFinite(sp) ? Math.min(SPEED.max, Math.max(SPEED.min, sp)) : 1;
+  r.motion.ripple = m.ripple !== false;
   r.coin.metal = pick(c.metal, OPTIONS.metal, r.coin.metal);
   r.coin.finish = pick(c.finish, OPTIONS.finish, r.coin.finish);
   r.coin.design = pick(c.design, OPTIONS.design, r.coin.design);

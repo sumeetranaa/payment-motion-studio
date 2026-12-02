@@ -486,7 +486,15 @@ export class Coin {
     const color = new THREE.Color().setRGB(...METALS[metal], THREE.LinearSRGBColorSpace);
     for (const mat of [this.front, this.back, this.edge]) mat.color.copy(color);
     this.edge.roughness = FINISHES[finish].edge;
-    this.apply(this.front, this.maps(finish, design, symbol, seed));
-    this.apply(this.back, this.maps(finish, design, TICK, seed + 1));
+    this.faces = { symbol: this.maps(finish, design, symbol, seed), tick: this.maps(finish, design, TICK, seed + 1) };
+    this.apply(this.front, this.faces.symbol);
+    this.showTick(this.tick || false);
+  }
+
+  // The reverse shows the currency while the coin is in flight and switches
+  // to the tick only for the final flip.
+  showTick(on) {
+    this.tick = on;
+    if (this.faces) this.apply(this.back, on ? this.faces.tick : this.faces.symbol);
   }
 }

@@ -10,7 +10,10 @@
 </head>
 <body>
 <header class="top">
-  <h1>Payment Motion Studio</h1>
+  <div class="title">
+    <h1>Payment Motion Studio</h1>
+    <p>Set up the controls as you like. Once your animation feels right, export the JSON and use it in your codebase.</p>
+  </div>
   <button type="button" class="btn btn-primary" id="export"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v9M6.5 9.5 10 13l3.5-3.5M4 13.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-1.5"/></svg>Export JSON</button>
 </header>
 
@@ -20,8 +23,8 @@
       <div class="phone" id="phone">
         <div class="screen" id="screen">
           <canvas id="trail" aria-hidden="true"></canvas>
-          <canvas id="gl" role="img" aria-label="A coin launches, stops in the middle and turns into a tick"></canvas>
-          <svg id="ring" class="ring" aria-hidden="true"><circle id="ring-pulse" pathLength="1"/><circle id="ring-line" pathLength="1"/></svg>
+          <canvas id="gl" role="img" aria-label="A coin launches, stops in the middle and turns to show a tick"></canvas>
+          <button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Switch the phone to dark"><span class="knob"></span></button>
           <div class="fallback" id="fallback" hidden>
             <div class="flat-coin">✓</div>
             <p>This browser could not start 3D graphics (WebGL). The controls and Export still work.</p>
@@ -48,6 +51,10 @@
         <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
         <output id="speed-out" for="speed">1.00×</output>
       </div>
+    </div>
+    <div class="group switch-row">
+      <label class="legend" for="ripple">Ripple</label>
+      <input type="checkbox" id="ripple" class="switch" role="switch" checked>
     </div>
     <fieldset class="group">
       <legend>Metal</legend>
