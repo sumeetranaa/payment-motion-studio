@@ -64,7 +64,7 @@ async function shot(page, recipe, t, file, clip) {
   // Motion frames: every style × direction at the key beats (phone screen only).
   const times = [0.15, 0.4, 0.6, 0.9, 1.4, 2.1, 3];
   for (const direction of ['up', 'right']) {
-    for (const style of ['dash', 'spin', 'toss', 'bounce']) {
+    for (const style of ['dash', 'spin', 'toss', 'bounce', 'custom']) {
       for (const t of times) await shot(page, merge({ motion: { style, direction } }), t, `motion-${direction}-${style}-${t}.png`, clip);
     }
   }
@@ -88,6 +88,7 @@ async function shot(page, recipe, t, file, clip) {
     initials: [{ coin: { symbol: 'SR' } }, 'early'],
     design: [{ coin: { design: 'guilloche' } }, 'end'],
     ripple: [{ motion: { ripple: 'none' } }, 'ripple'],
+    customCurve: [{ motion: { style: 'custom', curve: [0.45, 0, 0.2, 1] } }, 'early'],
   };
   for (const [k, [patch, when]] of Object.entries(variants)) {
     const img = await shot(page, merge(patch), { early: 0.35, mid: 0.8, end, ripple: 2.0 }[when], null, clip);
@@ -177,6 +178,17 @@ async function shot(page, recipe, t, file, clip) {
   const arrowWorks = await page.evaluate(() => window.__pm.getRecipe().coin.metal === 'silver');
   await page.evaluate(() => document.querySelector('input[name=metal]:checked').focus());
   await page.screenshot({ path: path.join(out, 'focus-ring.png'), clip: { x: 1040, y: 480, width: 400, height: 180 } });
+  // Custom curve editor: opens for Custom; arrow keys move a handle.
+  await page.evaluate((r) => window.__pm.setRecipe({ ...r, motion: { ...r.motion, style: 'custom' } }), DEFAULT);
+  await page.evaluate(() => { document.querySelector('input[name=style][value=custom]').checked = true; });
+  const editorShown = await page.evaluate(() => !document.getElementById('curve-editor').hidden);
+  await page.focus('#h1');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Shift+ArrowRight');
+  const curveAfter = await page.evaluate(() => window.__pm.getRecipe().motion.curve);
+  await page.screenshot({ path: path.join(out, 'curve-editor.png'), clip: { x: 1048, y: 64, width: 392, height: 560 } });
+  gates.customCurve = { editorShown, curveAfterKeys: curveAfter, keysWork: curveAfter[0] === 0.13 && curveAfter[1] === 0.76 };
+  await page.evaluate((r) => window.__pm.setRecipe(r), DEFAULT);
   const needed = ['export', 'theme', 'play', 'direction', 'style', 'speed', 'ripple', 'metal', 'finish', 'symbol', 'initials', 'design'];
   const missing = needed.filter((k) => !reached.has(k));
   const serious = axe.filter((v) => v.impact === 'serious' || v.impact === 'critical');

@@ -7,7 +7,7 @@ import { Coin } from '../core/coin.js';
 import { buildEnvironment } from '../core/environment.js';
 import { SurfaceShadows } from '../core/shadows.js';
 import { DEFAULTS, OPTIONS, CURRENCY_SYMBOLS, SCHEMA, SCHEMA_VERSION, clone, readRecipe, cleanSymbol } from './recipe.js';
-import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST, TIME } from './motion.js';
+import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST, TIME, DEFAULT_CURVE } from './motion.js';
 import { RIPPLE_STYLES, RIPPLE_COLOR, rippleRing } from './ripple.js';
 import { buildLottie } from './lottie.js';
 
@@ -30,6 +30,7 @@ const COPY = {
     spin: ['Spin', 'Spins as it flies'],
     toss: ['Toss', 'Tumbles end over end'],
     bounce: ['Bounce', 'Overshoots, springs back'],
+    custom: ['Custom', 'Your own curve'],
   },
   metal: {
     gold: ['Gold', '#FCEBB0', '#D6A646', '#8C5F16'],
@@ -52,6 +53,7 @@ const GLYPHS = {
   spin: '<ellipse cx="7" cy="10" rx="1.4" ry="4.5"/><ellipse cx="15" cy="10" rx="3" ry="4.5"/><circle cx="25.5" cy="10" r="4.5"/>',
   toss: '<path d="M3 16C7 4 15 2 20 9"/><ellipse cx="25.5" cy="11" rx="4.2" ry="2.2"/>',
   bounce: '<path d="M3 10h20c3 0 3-3.5 0-3.5"/><circle cx="17.5" cy="10" r="3.2"/>',
+  custom: '<path d="M3 17C10 17 9 3 29 3"/><circle cx="9.5" cy="12" r="1.8"/><circle cx="20" cy="3" r="1.8"/>',
 };
 
 // Small drawn glyphs for the ripple styles.
@@ -62,6 +64,95 @@ const RIPPLE_GLYPHS = {
   pulse: '<circle cx="14" cy="14" r="5.5" class="c"/><circle cx="14" cy="14" r="9.5" stroke-width="2.4"/>',
   halo: '<circle cx="14" cy="14" r="12" class="h"/><circle cx="14" cy="14" r="5.5" class="c"/>',
 };
+
+// ------------------------------------------------------------------ curve editor
+// Figma-style custom easing: a cubic bezier with two draggable handles.
+// Graph space: x 0..1 → 20..200, y → 190 - 120y (room above and below for
+// overshoot and pull-back).
+const CURVE_PRESETS = {
+  Thrust: [0.08, 0.75, 0.35, 1],
+  Smooth: [0.45, 0, 0.2, 1],
+  Snappy: [0.2, 1.35, 0.3, 1],
+  Gentle: [0.4, 0, 0.6, 1],
+};
+const gx = (x) => 20 + x * 180, gy = (y) => 190 - y * 120;
+const r2 = (v) => Math.round(v * 100) / 100;
+
+function setCurve(c, { replay = false } = {}) {
+  recipe.motion.curve = [Math.min(1, Math.max(0, c[0])), Math.min(1.5, Math.max(-0.5, c[1])), Math.min(1, Math.max(0, c[2])), Math.min(1.5, Math.max(-0.5, c[3]))].map(r2);
+  syncCurve();
+  if (replay) play();
+}
+
+function syncCurve() {
+  const ed = $('curve-editor');
+  if (!ed) return;
+  ed.hidden = recipe.motion.style !== 'custom';
+  const [x1, y1, x2, y2] = recipe.motion.curve || DEFAULT_CURVE;
+  $('curve-path').setAttribute('d', `M20 190 C${gx(x1)} ${gy(y1)} ${gx(x2)} ${gy(y2)} 200 70`);
+  for (const [id, x, y, ax, ay] of [['h1', x1, y1, 20, 190], ['h2', x2, y2, 200, 70]]) {
+    const h = $(id);
+    h.setAttribute('cx', gx(x)); h.setAttribute('cy', gy(y));
+    h.setAttribute('aria-valuetext', `x ${x.toFixed(2)}, y ${y.toFixed(2)}`);
+    const arm = $(id === 'h1' ? 'arm1' : 'arm2');
+    arm.setAttribute('x1', ax); arm.setAttribute('y1', ay); arm.setAttribute('x2', gx(x)); arm.setAttribute('y2', gy(y));
+  }
+  document.querySelectorAll('#curve-nums input').forEach((inp, i) => { if (document.activeElement !== inp) inp.value = [x1, y1, x2, y2][i].toFixed(2); });
+  const key = JSON.stringify([x1, y1, x2, y2]);
+  document.querySelectorAll('#curve-presets button').forEach((b) => b.setAttribute('aria-pressed', String(JSON.stringify(CURVE_PRESETS[b.dataset.p]) === key)));
+}
+
+function buildCurveEditor() {
+  $('curve-presets').innerHTML = Object.keys(CURVE_PRESETS).map((k) => `<button type="button" data-p="${k}" aria-pressed="false">${k}</button>`).join('');
+  $('curve-presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCurve(CURVE_PRESETS[b.dataset.p], { replay: true }); });
+  $('curve-nums').innerHTML = ['x1', 'y1', 'x2', 'y2'].map((n) => `<label>${n}<input type="number" step="0.01" inputmode="decimal" aria-label="Curve ${n}"></label>`).join('');
+  document.querySelectorAll('#curve-nums input').forEach((inp, i) => inp.addEventListener('change', () => {
+    const c = [...(recipe.motion.curve || DEFAULT_CURVE)];
+    const v = parseFloat(inp.value);
+    if (Number.isFinite(v)) c[i] = v;
+    setCurve(c, { replay: true });
+  }));
+  const svg = $('curve-svg');
+  const toGraph = (e) => {
+    const p = svg.createSVGPoint();
+    p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    return [(q.x - 20) / 180, (190 - q.y) / 120];
+  };
+  for (const [id, ix] of [['h1', 0], ['h2', 2]]) {
+    const h = $(id);
+    h.addEventListener('pointerdown', (e) => {
+      h.setPointerCapture(e.pointerId);
+      h.classList.add('drag');
+      const move = (ev) => {
+        const [x, y] = toGraph(ev);
+        const c = [...recipe.motion.curve];
+        c[ix] = x; c[ix + 1] = y;
+        setCurve(c);
+        render();
+      };
+      const up = () => {
+        h.classList.remove('drag');
+        h.removeEventListener('pointermove', move);
+        h.removeEventListener('pointerup', up);
+        play();
+      };
+      h.addEventListener('pointermove', move);
+      h.addEventListener('pointerup', up);
+    });
+    h.addEventListener('keydown', (e) => {
+      const step = e.shiftKey ? 0.05 : 0.01;
+      const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const c = [...recipe.motion.curve];
+      c[ix] += d[0]; c[ix + 1] += d[1];
+      setCurve(c);
+      clearTimeout(h.replay);
+      h.replay = setTimeout(play, 350);
+    });
+  }
+}
 
 function rosette() {
   let d = '';
@@ -102,6 +193,7 @@ function buildControls() {
   const on = (name, fn) => document.querySelectorAll(`input[name="${name}"]`).forEach((el) => el.addEventListener('change', () => fn(el.value)));
   on('direction', (v) => update((r) => (r.motion.direction = v)));
   on('style', (v) => update((r) => (r.motion.style = v)));
+  buildCurveEditor();
   on('ripple', (v) => update((r) => (r.motion.ripple = v)));
   on('metal', (v) => update((r) => (r.coin.metal = v)));
   on('finish', (v) => update((r) => (r.coin.finish = v)));
@@ -123,6 +215,7 @@ function syncControls() {
   const check = (name, v) => document.querySelectorAll(`input[name="${name}"]`).forEach((el) => (el.checked = el.value === v));
   check('direction', recipe.motion.direction);
   check('style', recipe.motion.style);
+  syncCurve();
   check('ripple', recipe.motion.ripple);
   check('metal', recipe.coin.metal);
   check('finish', recipe.coin.finish);

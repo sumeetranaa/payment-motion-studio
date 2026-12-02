@@ -28,7 +28,7 @@ def grid(rows, out, cell_w=220, label_w=70):
 
 
 for direction in ['up', 'right']:
-    grid([(s, [f'{d}/motion-{direction}-{s}-{t}.png' for t in TIMES]) for s in ['dash', 'spin', 'toss', 'bounce']], f'sheet-motion-{direction}.png', cell_w=200)
+    grid([(s, [f'{d}/motion-{direction}-{s}-{t}.png' for t in TIMES]) for s in ['dash', 'spin', 'toss', 'bounce', 'custom']], f'sheet-motion-{direction}.png', cell_w=200)
 grid([(m, [f'{d}/look-{m}-{f}.png' for f in ['polished', 'brushed', 'matte', 'worn']]) for m in ['gold', 'silver', 'bronze']], 'sheet-looks.png', cell_w=260)
 grid([(g, [f'{d}/design-{g}-{i}.png' for i in range(4)]) for g in ['classic', 'minimal', 'guilloche', 'sunburst']], 'sheet-designs.png', cell_w=230)
 grid([(r, [f'{d}/ripple-{r}-{t}.png' for t in ['1.75', '1.95', '2.15', '2.4', '2.75']]) for r in ['soft', 'echo', 'pulse', 'halo']], 'sheet-ripples.png', cell_w=230)

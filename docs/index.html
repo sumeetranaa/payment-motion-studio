@@ -44,6 +44,21 @@
     <fieldset class="group">
       <legend>Animation</legend>
       <div class="cards" id="style"></div>
+      <div class="curve" id="curve-editor" hidden>
+        <svg id="curve-svg" viewBox="0 0 220 260" aria-label="Custom easing curve. Drag the two handles, or focus a handle and use the arrow keys.">
+          <rect x="20" y="70" width="180" height="120" class="box"/>
+          <path d="M20 190 L200 70" class="diag"/>
+          <line id="arm1" class="arm"/><line id="arm2" class="arm"/>
+          <path id="curve-path" class="path"/>
+          <circle cx="20" cy="190" r="3.5" class="end"/><circle cx="200" cy="70" r="3.5" class="end"/>
+          <circle id="h1" r="8" class="handle" tabindex="0" role="slider" aria-label="First handle"/>
+          <circle id="h2" r="8" class="handle" tabindex="0" role="slider" aria-label="Second handle"/>
+        </svg>
+        <div class="curve-side">
+          <div class="presets" id="curve-presets"></div>
+          <div class="nums" id="curve-nums"></div>
+        </div>
+      </div>
     </fieldset>
     <div class="group">
       <label class="legend" for="speed">Speed</label>

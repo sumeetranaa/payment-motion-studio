@@ -7,7 +7,7 @@ export const SCHEMA_VERSION = 1;
 export const CURRENCY_SYMBOLS = ['₹', '$', '€', '£', '¥'];
 
 export const OPTIONS = {
-  style: ['dash', 'spin', 'toss', 'bounce'],
+  style: ['dash', 'spin', 'toss', 'bounce', 'custom'],
   direction: ['up', 'right'],
   metal: ['gold', 'silver', 'bronze'],
   finish: ['polished', 'brushed', 'matte', 'worn'],
@@ -18,7 +18,7 @@ export const OPTIONS = {
 export const SPEED = { min: 0.5, max: 2, step: 0.05 };
 
 export const DEFAULTS = Object.freeze({
-  motion: { style: 'dash', direction: 'up', speed: 1, ripple: 'soft' },
+  motion: { style: 'dash', direction: 'up', speed: 1, ripple: 'soft', curve: [0.08, 0.75, 0.35, 1] },
   coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' },
   seed: 2026,
 });
@@ -48,6 +48,11 @@ export function readRecipe(obj) {
   const sp = Number(m.speed);
   r.motion.speed = Number.isFinite(sp) ? Math.min(SPEED.max, Math.max(SPEED.min, sp)) : 1;
   // ripple style; files from the on/off version map true → soft, false → none
+  // custom curve: four numbers, x within 0..1, y within -1..2 (like CSS)
+  if (Array.isArray(m.curve) && m.curve.length === 4 && m.curve.every(Number.isFinite)) {
+    const [a, b2, c, d] = m.curve;
+    r.motion.curve = [Math.min(1, Math.max(0, a)), Math.min(2, Math.max(-1, b2)), Math.min(1, Math.max(0, c)), Math.min(2, Math.max(-1, d))];
+  }
   r.motion.ripple = m.ripple === false ? 'none' : m.ripple === true ? 'soft' : pick(m.ripple, OPTIONS.ripple, r.motion.ripple);
   r.coin.metal = pick(c.metal, OPTIONS.metal, r.coin.metal);
   r.coin.finish = pick(c.finish, OPTIONS.finish, r.coin.finish);

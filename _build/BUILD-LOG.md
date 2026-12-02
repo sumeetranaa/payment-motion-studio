@@ -105,6 +105,19 @@ and used by both the preview and the Lottie export (stroke rings export as
 Lottie strokes; Halo exports as a Lottie fill). Old recipes with ripple true/false
 map to Soft/None.
 
+
+### 2 Dec 2026 — fifth request: a custom curve, like Figma
+
+> "Is it possible that we can provide a custom animation option also where person can click and a graph appears and he can alter the kind of animation he want the same way Figma provide that there are few predefined animation and a custom animation option also."
+
+What changed: a fifth Animation option, **Custom**, opens a bezier curve editor
+(two draggable handles; arrow keys move a focused handle, Shift for bigger
+steps; the four cubic-bezier numbers can be typed; presets Thrust, Smooth,
+Snappy, Gentle). The curve drives the coin's travel from launch to stop;
+y above 1 gives overshoot. It is stored in the recipe as `motion.curve` and the
+Lottie export follows it (same motion function). The solver matches CSS
+(`ease` at x = 0.5 → 0.8024).
+
 ## AI did / Sumeet decided
 
 | Pass | What the AI changed | Which decision of Sumeet's it served |
@@ -207,6 +220,8 @@ over coin/ripple pixels. Result: 0, 0, 0.06, 0 (out of 255). Player console clea
 totalFrames equals the file's frame count.
 
 | 12–13 | Ripple styles (None, Soft, Echo, Pulse, Halo) replace the switch; panel spacing tightened so every control fits at 1440×900 (and 1920×1080; scrolls at 1366×768) | 10/10; G9 now exports Halo and matches in lottie-web at 0/255 including mid-bloom | `passes/m1-12`, `m1-13` |
+
+| 14 | Custom bezier curve editor (Figma-style) as a fifth animation; number boxes lost their values to the browser's spinner arrows and the default handles overlapped — both fixed after looking at the capture | 10/10, plus a curve-editor check (opens for Custom; keyboard moves a handle) | `passes/m1-14` |
 
 ---
 

@@ -109,6 +109,29 @@ button { cursor: pointer; }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .2s var(--ease); }
 .switch:checked { background: var(--ink); }
 .switch:checked::after { transform: translateX(16px); }
+.cards .opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.curve { display: grid; grid-template-columns: 160px 1fr; gap: 12px; margin-top: 10px; padding: 12px; border: 1px solid var(--line-2); border-radius: 12px; background: #FBFBFA; }
+.curve svg { width: 160px; height: auto; display: block; touch-action: none; overflow: visible; }
+.curve .box { fill: #fff; stroke: var(--line-2); }
+.curve .diag { stroke: var(--line); stroke-dasharray: 3 4; fill: none; }
+.curve .arm { stroke: var(--ink-3); stroke-width: 1.2; }
+.curve .path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.curve .end { fill: var(--ink); }
+.curve .handle { fill: #fff; stroke: var(--ink); stroke-width: 2; cursor: grab; }
+.curve .handle:hover, .curve .handle.drag { fill: var(--ink); }
+.curve .handle:focus-visible { outline: none; stroke-width: 3.5; filter: drop-shadow(0 0 0 2px #111); }
+.curve-side { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.presets button { height: 30px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font-size: 12.5px; font-weight: 540; color: var(--ink-2); }
+.presets button:hover { border-color: var(--ink-3); color: var(--ink); }
+.presets button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nums label { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font-size: 11.5px; color: var(--ink-3); }
+.nums input { width: 100%; min-width: 0; border: 0; padding: 0; background: none; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.nums input:focus { outline: none; }
+.nums input { -moz-appearance: textfield; appearance: textfield; }
+.nums input::-webkit-inner-spin-button, .nums input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.nums label:focus-within { border-color: var(--ink); }
 .ripples { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .ripples .face { display: grid; justify-items: center; gap: 3px; padding: 6px 2px 5px; border: 1px solid var(--line-2); border-radius: 12px; font-size: 12.5px; font-weight: 540; color: var(--ink-2); }
 .ripples .opt:hover .face { border-color: var(--ink-3); }

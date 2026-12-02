@@ -18,6 +18,7 @@
 import { RIPPLE_STYLES, RIPPLE_START } from './ripple.js';
 
 export const BASE_DURATION = 2.0;
+export const DEFAULT_CURVE = [0.08, 0.75, 0.35, 1];
 export const TIME = 1.5; // base → real seconds at 1×: 3 s by default
 export const WORLD_H = 6.6;
 
@@ -58,6 +59,38 @@ function thrustSpeed(p) {
   if (p <= 0 || p >= 1) return 0;
   return Math.exp(-6 * p);
 }
+// Cubic bezier easing, defined like CSS cubic-bezier(x1, y1, x2, y2):
+// returns y for a given x by solving the curve's x(t) with Newton steps and
+// a bisection fallback. y may leave 0..1 (overshoot or pull-back).
+export function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t;
+  const sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const e = sx(t) - x;
+      const d = dx(t);
+      if (Math.abs(e) < 1e-6) return sy(t);
+      if (Math.abs(d) < 1e-6) break;
+      t -= e / d;
+    }
+    let lo = 0, hi = 1;
+    t = x;
+    for (let i = 0; i < 30; i++) {
+      const v = sx(t);
+      if (Math.abs(v - x) < 1e-6) break;
+      if (v < x) lo = t; else hi = t;
+      t = (lo + hi) / 2;
+    }
+    return sy(t);
+  };
+}
+
 // A decaying wobble that starts at x = 0 and ends cleanly once it is too
 // small to see (so the coin comes fully to rest and held frames are identical).
 const wobble = (x, amp, freq, decay) => {
@@ -77,6 +110,8 @@ const STYLES = {
   spin: { travel: 0.5, overshoot: 0.05, spinY: 4, tumbleX: 0, lift: 0, steady: true },
   toss: { travel: 0.56, overshoot: 0.05, spinY: 0, tumbleX: 2, lift: 1.6 },
   bounce: { travel: 0.36, overshoot: 0.45, spinY: 0, tumbleX: 0, lift: 0 },
+  // custom — the travel follows the person's own bezier curve
+  custom: { travel: 0.5, overshoot: 0, spinY: 0, tumbleX: 0, lift: 0, custom: true },
 };
 
 export function durationOf(recipe) {
@@ -109,7 +144,8 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   // 2. Launch with thrust, 3. hard stop with a damped overshoot past centre.
   const tEnd = T.launch + st.travel;
   const lp = seg(b, T.launch, tEnd);
-  const p = thrust(lp);
+  const curve = st.custom ? cubicBezier(...(recipe.motion.curve || DEFAULT_CURVE)) : null;
+  const p = curve ? curve(lp) : thrust(lp);
   const over = wobble(b - tEnd + 0.04, st.overshoot, 15, 9);
   const k = p + over;
 
@@ -126,7 +162,8 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   const flightX = st.tumbleX * TAU * easeOutCubic(lp);
   const tiltIn = easeOutCubic(seg(b, tEnd - 0.05, T.flipA));
   // Leaning into the move while it is fast.
-  const speed = thrustSpeed(lp);
+  // Normalised speed (drives the trail and the lean): the slope of the curve.
+  const speed = curve ? (lp > 0 && lp < 1 ? Math.min(1, Math.abs(curve(Math.min(1, lp + 0.02)) - curve(lp)) / 0.02 / 3) : 0) : thrustSpeed(lp);
   const lean = 0.35 * speed;
   const rotX = flightX + REST.rotX * tiltIn + (dir === 'up' ? -lean : 0);
   const rotY = flightY + 0.3 * tiltIn + (REST.rotY - 0.3) * fl + (dir === 'right' ? lean : 0);

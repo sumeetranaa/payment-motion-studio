@@ -8,7 +8,7 @@ Design the moment after someone pays. A 3D coin launches up the screen (or in fr
 
 ## Controls
 
-Direction · Animation (Dash, Spin, Toss, Bounce) · Speed (3 s by default) · Ripple (None, Soft, Echo, Pulse, Halo) · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
+Direction · Animation (Dash, Spin, Toss, Bounce, or Custom with your own bezier curve) · Speed (3 s by default) · Ripple (None, Soft, Echo, Pulse, Halo) · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
 
 ![The four animations, bottom to top](media/motion.png)
 
