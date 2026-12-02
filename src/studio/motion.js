@@ -62,10 +62,10 @@ const wobble = (x, amp, freq, decay) => (x <= 0 ? 0 : amp * Math.exp(-decay * x)
 //  toss   — tumbles end over end, lands face-on
 //  bounce — overshoots the centre and springs back
 const STYLES = {
-  dash: { travel: 0.42, overshoot: 0.1, spinY: 0, tumbleX: 0 },
-  spin: { travel: 0.46, overshoot: 0.06, spinY: 3, tumbleX: 0 },
-  toss: { travel: 0.5, overshoot: 0.06, spinY: 0, tumbleX: 2 },
-  bounce: { travel: 0.38, overshoot: 0.32, spinY: 0, tumbleX: 0 },
+  dash: { travel: 0.42, overshoot: 0.1, spinY: 0, tumbleX: 0, lift: 0 },
+  spin: { travel: 0.5, overshoot: 0.05, spinY: 4, tumbleX: 0, lift: 0, steady: true },
+  toss: { travel: 0.56, overshoot: 0.05, spinY: 0, tumbleX: 2, lift: 1.6 },
+  bounce: { travel: 0.36, overshoot: 0.45, spinY: 0, tumbleX: 0, lift: 0 },
 };
 
 export function durationOf(recipe) {
@@ -106,8 +106,11 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
 
   // Rotation in flight (style), then the flip to the tick face.
   const fl = easeOutBack(seg(b, T.flipA, T.flipB), 1.2); // overshoots slightly, settles
-  const flightY = st.spinY * TAU * easeOutCubic(p);
-  const flightX = st.tumbleX * TAU * easeOutCubic(p);
+  // Spin turns at a steady rate right up to the stop (visible all the way);
+  // the others ease their rotation out with the travel.
+  const spinP = st.steady ? lp : easeOutCubic(p);
+  const flightY = st.spinY * TAU * spinP;
+  const flightX = st.tumbleX * TAU * easeOutCubic(lp);
   const tiltIn = easeOutCubic(seg(b, tEnd - 0.05, T.flipA));
   // Leaning into the move while it is fast.
   const speed = thrustSpeed(lp);
@@ -122,7 +125,8 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   // Starts a little smaller (further away) and grows into place: depth.
   const grow = 0.72 + 0.28 * easeOutCubic(seg(b, 0, tEnd));
   return {
-    pos: [px, py, 0.6],
+    // Toss arcs towards the viewer mid-flight.
+    pos: [px, py, 0.6 + st.lift * Math.sin(Math.PI * lp)],
     rot: [rotX, rotY, rotZ],
     scale: squash * land * grow,
     trail: speed,

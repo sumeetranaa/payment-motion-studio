@@ -13,6 +13,7 @@
   --line-2: #D6D5D0;
   --well: #F4F4F2;
   --bg: #FFFFFF;
+  --stage: #F3F3F1;
   --ok: #17784A;
   --focus: #111110;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -42,7 +43,7 @@ button { cursor: pointer; }
 
 /* ---------------------------------------------------------------- layout */
 .studio { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); min-height: 0; }
-.stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px 28px 24px; min-width: 0; min-height: calc(100vh - 64px); }
+.stage { background: var(--stage); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px 28px 24px; min-width: 0; min-height: calc(100vh - 64px); }
 
 /* phone: designed at 390×844 and scaled by JS to fit (see layoutPhone) */
 .phone-slot { position: relative; width: calc(390px * var(--s, 1)); height: calc(844px * var(--s, 1)); flex: none; }
@@ -129,7 +130,7 @@ button { cursor: pointer; }
 @media (max-width: 900px) {
   .top { height: auto; padding: 14px 16px; flex-wrap: wrap; }
   .studio { grid-template-columns: 1fr; }
-  .stage { min-height: 0; padding: 14px 16px 10px; gap: 10px; position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .stage { min-height: 0; padding: 14px 16px 10px; gap: 10px; position: sticky; top: 0; z-index: 5; background: var(--stage); border-bottom: 1px solid var(--line); }
   .top { position: relative; z-index: 6; }
   .panel { border-left: 0; border-top: 1px solid var(--line); max-height: none; position: static; padding: 4px 16px 32px; }
   .designs { grid-template-columns: repeat(2, 1fr); }

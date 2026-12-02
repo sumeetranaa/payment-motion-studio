@@ -149,6 +149,7 @@ export → import → frame identical (0 pixels different), axe: 0 violations.
 | Pass | What changed | Gates | Folder |
 | --- | --- | --- | --- |
 | 7 | New timeline (pull-back → thrust launch → hard stop → flip to tick → ring + pulse); tick face on the coin's reverse; text removed from the screen; Play button; Export downloads directly | 9/10 (G7: Symbol diff 0 at the end — correct, the end frame shows the tick side; the test now compares before the flip) | `passes/m1-07` |
+| 9 | Pass-8 review (2.78): phone was white on a white page → soft grey stage; styles indistinguishable in stills → Spin turns steadily to the stop, Toss arcs toward the viewer while tumbling, Bounce overshoots further | 10/10 | `passes/m1-09` |
 | 8 | Stronger speed trail; textures 768 → 640 px (sized to the drawn coin); faces cached and pre-built while idle, never during playback; real-time stepping so the duration you set is the duration you get | 10/10 | `passes/m1-08` |
 
 Measured (headless software GL, so not a real-device frame rate): one rendered

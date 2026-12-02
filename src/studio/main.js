@@ -346,7 +346,7 @@ export function exportObject(r = recipe) {
     },
     keyframes: {
       fps: 60,
-      space: `Coin radius = 1 unit. Origin at the centre of the phone screen; +x right, +y up, +z towards the viewer. The screen is ${WORLD_H} units tall. Rotation in radians, Euler order XYZ; the coin's back face (rotation y = π) carries the tick. ring and pulse are 0–1 progress of the success ring around the coin.`,
+      space: `Coin radius = 1 unit. Origin at the centre of the phone screen; +x right, +y up, +z towards the viewer. The screen is ${WORLD_H} units tall. Rotation in radians, Euler order XYZ; the coin's back face carries the tick (visible when rotation y is near π; the resting pose adds a small tilt). ring and pulse are 0–1 progress of the success ring around the coin.`,
       frames: keyframes(r, 60),
     },
   };
