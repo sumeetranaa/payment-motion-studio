@@ -139,6 +139,31 @@
       "mean": 2.89,
       "gates": "10/10",
       "stop": "10(d): Pages not enabled; motion cannot be judged from stills"
+    },
+    {
+      "pass": "m1-08",
+      "commit": "c47b077",
+      "reviewer": {
+        "A": 3,
+        "B": 2,
+        "C": 2,
+        "D": 3,
+        "F": 3,
+        "G": 2,
+        "H": 4,
+        "I": 3,
+        "J": 3
+      },
+      "mean": 2.78,
+      "gates": "10/10",
+      "note": "after Sumeet's second correction"
+    },
+    {
+      "pass": "m1-09",
+      "commit": "1622e20",
+      "gates": "10/10",
+      "reviewer": "not yet reviewed",
+      "note": "fixes for the pass-8 review; verified live end to end"
     }
   ]
 }
