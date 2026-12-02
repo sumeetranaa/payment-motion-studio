@@ -172,6 +172,12 @@ Five rendered WAVs were sent to Sumeet to judge by ear; I cannot hear them.
 
 Also from him: "don't show these standard scroll bar of browser [...] But allow person to scroll down." Scroll bars hidden on the page and the panel; wheel, trackpad, touch and keyboard scrolling kept; the desktop page now fits the window exactly (a 2 px overflow was making the whole page scroll as well as the panel).
 
+### 2 Dec 2026 — sound off by default
+
+> "By default, set the sound to off."
+
+Default `motion.sound` is now `none`; Export sound stays hidden until a sound is chosen.
+
 ## AI did / Sumeet decided
 
 | Pass | What the AI changed | Which decision of Sumeet's it served |

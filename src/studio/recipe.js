@@ -19,7 +19,7 @@ export const OPTIONS = {
 export const SPEED = { min: 0.5, max: 2, step: 0.05 };
 
 export const DEFAULTS = Object.freeze({
-  motion: { style: 'dash', direction: 'up', speed: 1, ripple: 'soft', sound: 'chime', curve: [0.08, 0.75, 0.35, 1] },
+  motion: { style: 'dash', direction: 'up', speed: 1, ripple: 'soft', sound: 'none', curve: [0.08, 0.75, 0.35, 1] },
   coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' },
   seed: 2026,
 });

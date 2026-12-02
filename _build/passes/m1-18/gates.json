@@ -1,0 +1,159 @@
+{
+  "G7": {
+    "pass": true,
+    "threshold": "more than 0.5% of screen pixels change by more than 24/255",
+    "diffs": {
+      "style": 0.2235,
+      "direction": 0.2942,
+      "speed": 0.1712,
+      "metal": 0.1657,
+      "finish": 0.085,
+      "symbol": 0.0111,
+      "initials": 0.0129,
+      "design": 0.0455,
+      "ripple": 0.0058,
+      "customCurve": 0.337
+    }
+  },
+  "G8": {
+    "pass": true,
+    "pixelsDifferent": 0
+  },
+  "G9": {
+    "pass": true,
+    "measure": "mean absolute RGB difference (0-255) between lottie-web (svg renderer) and the studio reference, over coin/ripple pixels",
+    "compare": [
+      {
+        "frame": 9,
+        "meanAbsDiff": 0,
+        "pixels": 50564
+      },
+      {
+        "frame": 30,
+        "meanAbsDiff": 0,
+        "pixels": 47715
+      },
+      {
+        "frame": 53,
+        "meanAbsDiff": 0,
+        "pixels": 132676
+      },
+      {
+        "frame": 66,
+        "meanAbsDiff": 0,
+        "pixels": 51082
+      }
+    ],
+    "playerLogs": [],
+    "totalFrames": 67,
+    "fps": 30,
+    "bytes": 3057085,
+    "assets": 55,
+    "layers": 56
+  },
+  "SOUND": {
+    "pass": true,
+    "onsetsWithin20ms": true,
+    "arriveTimeRatioHalfVsDouble": 3.989,
+    "taps": {
+      "dash": 0,
+      "bounce": 1,
+      "customOvershoot": 1
+    },
+    "durations": {
+      "1x": 3,
+      "0.5x": 6,
+      "2x": 1.5
+    },
+    "palettesDistinct": true,
+    "signatures": {
+      "chime": {
+        "rms": 0.0627,
+        "zcr": 0.0536
+      },
+      "marimba": {
+        "rms": 0.0593,
+        "zcr": 0.0121
+      },
+      "glass": {
+        "rms": 0.0544,
+        "zcr": 0.0689
+      },
+      "coin": {
+        "rms": 0.0489,
+        "zcr": 0.071
+      },
+      "pop": {
+        "rms": 0.0199,
+        "zcr": 0.0091
+      }
+    },
+    "wavBytes": 529244,
+    "events1x": [
+      "whoosh@0.210",
+      "arrive@0.785 onset@0.795",
+      "done@1.740 onset@1.750"
+    ]
+  },
+  "customCurve": {
+    "editorShown": true,
+    "curveAfterKeys": [
+      0.13,
+      0.76,
+      0.35,
+      1
+    ],
+    "keysWork": true
+  },
+  "G5": {
+    "pass": true,
+    "axe": [],
+    "missingFromTabOrder": [],
+    "focusRingVisible": true,
+    "arrowKeysChangeRadios": true
+  },
+  "G6": {
+    "390": true,
+    "1440": true,
+    "1920": true,
+    "pass": true
+  },
+  "G4": {
+    "pass": true,
+    "reducedNoteShown": true,
+    "sound": "not applicable (no sound in the simplified scope)",
+    "playingAfterLoad": true,
+    "recipe": "dash"
+  },
+  "G11": {
+    "pass": true,
+    "webgl": false,
+    "fallback": true
+  },
+  "G1": {
+    "pass": true,
+    "logs": [],
+    "note": "SwiftShader \"GPU stall due to ReadPixels\" filtered: emitted by headless software GL on any WebGL page"
+  },
+  "G2": {
+    "pass": true,
+    "external": []
+  },
+  "G3": {
+    "pass": true,
+    "note": "served by a plain static file server from docs/"
+  },
+  "perf": {
+    "drawCalls": 4,
+    "triangles": 51554,
+    "textures": 10,
+    "cachedFaces": 2,
+    "transferredBytesOnLoad": 814898,
+    "jsBytes": 587411,
+    "budgets": {
+      "drawCalls": true,
+      "triangles": true,
+      "transferred": true
+    }
+  }
+}
