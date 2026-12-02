@@ -1,13 +1,12 @@
 # State
 
-- **Milestone:** M1, rebuilt to Sumeet's second correction (animation-only phone, thrust launch, coin turns into a tick).
-- **Status:** pass 9 live at https://sumeetranaa.github.io/payment-motion-studio/ (root forwards to /docs). WAITING for Sumeet to try it on his laptop.
-- **Verified live (headless Chromium):** forwards to the studio, WebGL on, a control replays the animation, Export downloads payment-motion.json with the chosen settings, console clean.
-- **Gates (pass 9):** G1-G11 all pass.
-- **Last independent review:** pass 8, mean 2.78 (stills only; motion capped). Pass 9 not yet reviewed.
+- **Milestone:** M1, after Sumeet's third correction.
+- **Status:** pass 11 live at https://sumeetranaa.github.io/payment-motion-studio/. WAITING for Sumeet.
+- **Verified on the live link (headless Chromium):** opens the studio; 3.0 s default; Animation and light/dark switch work; Export downloads a 2.08 MB Lottie (v5.7.4, 30 fps, 90 frames, 368×822, 6 markers) that plays in lottie-web with a clean console; frames are transparent.
+- **Gates (pass 11):** G1–G11 all pass. G9 = exported Lottie in lottie-web matches the studio frame for frame.
+- **Not yet independently reviewed:** passes 9–11.
 
-## Open flaws from the pass-8 review
-- Success ring is a flat 2D circle; does not follow the coin's tilt.
-- Worn and brushed finishes read as overlays.
-- Reduced-motion version passes through an edge-on frame.
-- Panel styling still generic; large empty space at 1920.
+## Open
+- Lottie not yet tested in LottieFiles' web preview, lottie-ios or lottie-android.
+- Speed trail is not included in the Lottie (coin + ripple only, as asked: "only coin").
+- Export takes ~20 s in headless software rendering; expected a few seconds on a real GPU (unmeasured).

@@ -164,6 +164,15 @@
       "gates": "10/10",
       "reviewer": "not yet reviewed",
       "note": "fixes for the pass-8 review; verified live end to end"
+    },
+    {
+      "pass": "m1-10/11",
+      "commit": "7ba962b",
+      "gates": "10/10",
+      "reviewer": "not yet reviewed",
+      "g9": "lottie-web vs studio: mean abs diff 0, 0, 0.06, 0 /255",
+      "export_default_mb": 2.08,
+      "note": "third correction: metal ripple (optional), currency both faces until final flip, Lottie export, 3 s default, phone light/dark"
     }
   ]
 }
