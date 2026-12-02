@@ -67,7 +67,7 @@ async function shot(page, recipe, t, file, clip) {
   // UI states on the screen.
   await shot(page, DEFAULT, 0, 'ui-tap.png', clip);
   await shot(page, DEFAULT, 0.7, 'ui-sending.png', clip);
-  for (const t of [0.08, 0.16, 0.22, 0.3]) await shot(page, DEFAULT, t, `ui-handoff-${t}.png`, clip);
+  for (const t of [0.08, 0.16, 0.2, 0.24, 0.3]) await shot(page, DEFAULT, t, `ui-handoff-${t}.png`, clip);
 
   // G7: each control changes the output.
   const g7 = {};

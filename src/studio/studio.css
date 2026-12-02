@@ -161,6 +161,7 @@ button { cursor: pointer; }
   .top { position: relative; z-index: 6; }
   .panel { border-left: 0; border-top: 1px solid var(--line); max-height: none; position: static; padding: 4px 16px 32px; }
   .designs { grid-template-columns: repeat(2, 1fr); }
+  .beats span { font-size: 0; }
 }
 @media (max-width: 420px) {
   .btn { padding: 0 12px 0 10px; }

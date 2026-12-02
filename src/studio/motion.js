@@ -24,7 +24,7 @@ export const REST = { x: 0, y: 0.62, rotX: -0.24, rotY: 0.3 };
 // up: the centre of the Pay button; right: just past the left edge, peeking in.
 // (-2.71 on the screen plane; the coin floats 0.6 in front of it, so its
 // perspective pushes it outwards by ~3.5%: compensate so centres line up.)
-const START = { up: { x: 0, y: -2.62 }, right: { x: -2.2, y: 0.62 } };
+const START = { up: { x: 0, y: -2.62 }, right: { x: -1.85, y: 0.62 } };
 
 // ------------------------------------------------------------------ easing
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -118,7 +118,7 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
 
   // Scale: rising from the Pay button the coin grows out of it.
   // 0.22 × the coin = the collapsed Pay circle (58 px on a 390 px phone).
-  let scale = dir === 'up' ? 0.22 + 0.78 * easeInOutCubic(seg(b, 0.22, 0.9)) : 1;
+  let scale = dir === 'up' ? 0.235 + 0.765 * easeInOutCubic(seg(b, 0.22, 0.9)) : 1;
   if (style.pop) {
     const squash = Math.sin(Math.PI * seg(b, 0.14, T.travel)) * 0.12;
     const over = wobble(x, 0.16, 9, 4.2);
@@ -132,7 +132,7 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
     pos: [px, py, pz],
     rot: [r.x + REST.rotX * settle, r.y + REST.rotY * settle, r.z],
     scale,
-    visible: b >= 0.22 || dir === 'right',
+    visible: b >= 0.2 || dir === 'right',
     envRot,
     ui,
   };

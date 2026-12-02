@@ -10,7 +10,6 @@ import { DEFAULTS, OPTIONS, CURRENCY_SYMBOLS, SCHEMA, SCHEMA_VERSION, clone, rea
 import { frameAt, durationOf, BEATS, keyframes, WORLD_H } from './motion.js';
 
 const $ = (id) => document.getElementById(id);
-const AMOUNT = '1,250';
 
 let recipe = clone(DEFAULTS);
 const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +48,7 @@ const COPY = {
 const GLYPHS = {
   glide: '<path d="M3 16C9 16 11 4 18 4c4 0 6 3 4 5s-5 0-4-3" /><circle cx="27" cy="10" r="2.2"/>',
   flip: '<path d="M3 16c3-9 7-9 8 0M11 16c2-9 7-9 8 0"/><path d="M19 16h4"/><circle cx="27" cy="16" r="2.2"/>',
-  spin: '<path d="M4 10h5M5.5 6.5v7M13 4c-3 3-3 9 0 12M17 5c-2 2.5-2 7.5 0 10M20.5 6.5c-1 2-1 5 0 7"/><circle cx="27" cy="10" r="2.2"/>',
+  spin: '<ellipse cx="6" cy="10" rx="4.5" ry="6"/><ellipse cx="15" cy="10" rx="2.6" ry="6"/><path d="M22 4v12"/><circle cx="28" cy="10" r="2.2"/>',
   pop: '<circle cx="16" cy="10" r="3.4"/><path d="M16 2.5v2M16 15.5v2M8.5 10h2M21.5 10h2M10.7 4.7l1.4 1.4M21.3 15.3l-1.4-1.4M10.7 15.3l1.4-1.4M21.3 4.7l-1.4 1.4"/>',
 };
 
@@ -121,8 +120,6 @@ function syncControls() {
   else if (document.activeElement !== $('initials')) $('initials').value = '';
   $('speed').value = recipe.motion.speed;
   $('speed-out').textContent = `${recipe.motion.speed.toFixed(2)}× · ${durationOf(recipe).toFixed(1)} s`;
-  const cur = CURRENCY_SYMBOLS.includes(recipe.coin.symbol) ? recipe.coin.symbol : '₹';
-  $('pay-amount').textContent = $('sent-amount').textContent = cur + AMOUNT;
   $('flat-coin').textContent = recipe.coin.symbol;
   const d = durationOf(recipe);
   for (const el of $('beats').children) el.style.left = `${((Number(el.dataset.at) / recipe.motion.speed) / d) * 100}%`;

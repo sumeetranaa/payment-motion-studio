@@ -2,7 +2,7 @@
 
 A small browser studio for one moment: the two to three seconds after someone taps **Pay**.
 
-A 3D coin rises out of the Pay button (or travels in from the left), turns, settles and hands over to "Payment sent". You tune how that feels, then export it as a JSON file to rebuild the same motion in your own app.
+The Pay button collapses into a coin, which rises (or travels in from the left), turns, settles and hands over to "Payment sent". You tune how that feels, then export it as a JSON file to rebuild the same motion in your own app.
 
 **Live demo:** https://sumeetranaa.github.io/payment-motion-studio/
 

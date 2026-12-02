@@ -300,7 +300,7 @@ function combine(size, layers, incised) {
 // grime in the recesses.
 const FINISHES = {
   polished: { field: 0.07, relief: 0.28, rim: 0.12, scratch: 0.06, brush: 0, grime: 0, edge: 0.14 },
-  brushed: { field: 0.24, relief: 0.3, rim: 0.24, scratch: 0.05, brush: 0.12, grime: 0, edge: 0.3 },
+  brushed: { field: 0.26, relief: 0.3, rim: 0.26, scratch: 0.04, brush: 0.3, grime: 0, edge: 0.3 },
   matte: { field: 0.64, relief: 0.6, rim: 0.6, scratch: 0.02, brush: 0, grime: 0.12, edge: 0.6 },
   worn: { field: 0.38, relief: 0.16, rim: 0.2, scratch: 0.22, brush: 0.04, grime: 0.45, edge: 0.3 },
 };
@@ -349,10 +349,11 @@ export function drawFace({ size = 1024, design = 'classic', symbol = '₹', fini
   // spreads the reflection into a gradient, like a real struck coin.
   const Hn = new Float32Array(H.length);
   const hs = size / 2;
+  const dent = f.brush ? 0.05 : 0.012; // brushing cuts real grooves
   for (let i = 0; i < H.length; i++) {
     const r = Math.hypot((i % size) - hs, Math.floor(i / size) - hs) / hs;
     const dish = 2.2 * Math.min(r, 0.79) ** 2;
-    Hn[i] = H[i] - detail[i] * 0.012 + dish;
+    Hn[i] = H[i] - detail[i] * dent + dish;
   }
   const normals = heightToNormal(Hn, size, size, size / 230);
 
@@ -393,7 +394,7 @@ export function drawFace({ size = 1024, design = 'classic', symbol = '₹', fini
 // Base reflectance (F0) in linear RGB, close to measured values.
 export const METALS = {
   gold: [1.0, 0.71, 0.29],
-  silver: [0.96, 0.95, 0.93],
+  silver: [0.92, 0.91, 0.89],
   bronze: [0.74, 0.53, 0.33],
 };
 
