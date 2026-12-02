@@ -10,7 +10,14 @@
 2. Remove the fonts and theme CSS of the rejected directions; update LICENSES.md.
 3. M1 pass 1: studio shell in the chosen direction, master timeline (seekable, seeded), coin presets, payment states, sound, export, gates harness (G1–G11).
 
+## Preview note
+
+raw.githack.com shows its own "External Content Notice" page to browsers before the repo page; served bytes verified identical. GitHub Pages (branch build, /docs) is the real preview once Sumeet enables it.
+
 ## Known carry-overs from the M0 review
+
+- Gold on a light ground looks pale: needs darker flags in the environment and stronger cavity contrast (if A is chosen).
+- Coin shadow on the lit phone screen reads as a smear: attenuate shadow over the emissive screen.
 
 - Coin relief text reads slightly "outlined" rather than raised; engraved rays in the field are invisible.
 - Stage composition weighted left; right third of the stage is empty.

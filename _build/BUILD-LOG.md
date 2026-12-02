@@ -47,7 +47,22 @@ _None yet. Milestone 0 report is the first point where he reviews the work._
 
 - **Renders:** `_build/passes/m0/direction-{a,b,c}.png` (2880×1800, i.e. 1440×900 at 2×), 1× downscales, and 2× crops of the coin and the payment screen.
 - **Measured:** 4 draw calls, 81,506 triangles per frame; 0 requests to other hosts; `docs/` total 960 KB including all fonts of all three directions (the unused ones will be removed).
-- **Scores:** see the table at the end of this entry (self and independent reviewer).
+- **Review 1** (independent subagent, renders before the review fixes) and **Review 2** (fresh subagent, final renders). Stills-only criteria; motion, sound, export, performance and accessibility cannot be judged from stills.
+
+| Criterion | A self | A R1 | A R2 | B self | B R1 | B R2 | C self | C R1 | C R2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A Coin | 3 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 |
+| B Lighting | 3 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 |
+| D Payment screen | 3 | 3 | 2 | 3 | 2 | 3 | 3 | 2 | 2 |
+| F Studio UX | 3 | 3 | 3 | 2 | 2 | 2 | 3 | 3 | 3 |
+| G Craft | 3 | 3 | 3 | 3 | 2 | 2 | 3 | 3 | 3 |
+| Mean | 3.0 | 3.0 | 2.4 | 2.8 | 2.4 | 2.6 | 2.6 | 2.4 | 2.4 |
+
+- **Both reviewers recommend A (Paper Studio)** as the foundation. Both name the same risk: gold on a light ground looks pale and plastic unless the metal gets darker reflections and stronger relief contrast.
+- **Fixed between reviews:** cents no longer dimmed; back chevron and lock removed from the completion screen; C's oxblood Done button (read as destructive) changed to ink; polishing scratches toned down to match "Polished"; tighter coin-shaped cast shadow; light pool on B's stage; C's green bounce reduced; volume slider labelled; header Sound button renamed Mute.
+- **Not changed, on purpose:** layout, coin pose and copy are identical across the three so the comparison isolates the look. Reviewer 1 called this "re-skins"; that is the point of a controlled comparison, and the layout is a separate decision for M1.
+- **Top flaws still open (from both reviews, most serious first):** (1) A's gold is pale and low-contrast against the paper; (2) the coin's soft shadow on the phone reads as a grey smear because a lit screen does not take shadow like paper; (3) the coin overlaps the phone like a sticker, with no depth relationship; (4) dead space between the receipt rows and Done, and in the bottom 40% of the panel; (5) timeline labels small and low-contrast; Graphic icons unreadable; the numbered section labels read as a portfolio tic.
+- **Commit:** b907b70 (renders) + this log commit.
 
 ---
 

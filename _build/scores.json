@@ -1,5 +1,82 @@
 {
   "milestone": "M0",
-  "note": "M0 is not scored against the full rubric. Stills-only criteria A, B, D, F, G per direction.",
-  "passes": []
+  "note": "M0 is not scored against the full rubric. Stills-only criteria A,B,D,F,G per direction.",
+  "passes": [
+    {
+      "pass": "m0",
+      "commit": "b907b70",
+      "directions": {
+        "a": {
+          "self": {
+            "A": 3,
+            "B": 3,
+            "D": 3,
+            "F": 3,
+            "G": 3
+          },
+          "review1": {
+            "A": 3,
+            "B": 3,
+            "D": 3,
+            "F": 3,
+            "G": 3
+          },
+          "review2": {
+            "A": 2,
+            "B": 2,
+            "D": 2,
+            "F": 3,
+            "G": 3
+          }
+        },
+        "b": {
+          "self": {
+            "A": 3,
+            "B": 3,
+            "D": 3,
+            "F": 2,
+            "G": 3
+          },
+          "review1": {
+            "A": 3,
+            "B": 3,
+            "D": 2,
+            "F": 2,
+            "G": 2
+          },
+          "review2": {
+            "A": 3,
+            "B": 3,
+            "D": 3,
+            "F": 2,
+            "G": 2
+          }
+        },
+        "c": {
+          "self": {
+            "A": 2,
+            "B": 2,
+            "D": 3,
+            "F": 3,
+            "G": 3
+          },
+          "review1": {
+            "A": 2,
+            "B": 2,
+            "D": 2,
+            "F": 3,
+            "G": 3
+          },
+          "review2": {
+            "A": 2,
+            "B": 2,
+            "D": 2,
+            "F": 3,
+            "G": 3
+          }
+        }
+      },
+      "recommendation": "a"
+    }
+  ]
 }
