@@ -1,0 +1,35 @@
+{
+  "name": "payment-motion-studio",
+  "version": "1.0.0",
+  "description": "Browser studio for 3D payment motion with sound; exports code and a JSON recipe.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "capture:m0": "node scripts/capture-m0.cjs _build/passes/m0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sumeetranaa/payment-motion-studio.git"
+  },
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/sumeetranaa/payment-motion-studio/issues"
+  },
+  "homepage": "https://github.com/sumeetranaa/payment-motion-studio#readme",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/inter-tight": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0"
+  },
+  "private": true
+}
