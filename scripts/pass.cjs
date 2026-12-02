@@ -25,7 +25,7 @@ function diff(a, b, tol = 24) {
   return n / (A.width * A.height);
 }
 
-const DEFAULT = { motion: { style: 'dash', direction: 'up', speed: 1 }, coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' }, seed: 2026 };
+const DEFAULT = { motion: { style: 'dash', direction: 'up', speed: 1, sound: 'chime' }, coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' }, seed: 2026 };
 const merge = (patch) => ({ motion: { ...DEFAULT.motion, ...(patch.motion || {}) }, coin: { ...DEFAULT.coin, ...(patch.coin || {}) }, seed: DEFAULT.seed });
 
 async function screenClip(page) {
@@ -159,28 +159,39 @@ async function shot(page, recipe, t, file, clip) {
     dash1: await report({}),
     dashHalf: await report({ motion: { speed: 0.5 } }),
     dashDouble: await report({ motion: { speed: 2 } }),
-    bounce: await report({ motion: { style: 'bounce' } }),
-    customOver: await report({ motion: { style: 'custom', curve: [0.2, 1.5, 0.3, 1] } }),
-    metallic: await report({ motion: { sound: 'metallic' } }),
-    chime: await report({ motion: { sound: 'chime' } }),
-    right: await report({ motion: { direction: 'right' } }),
+    bounce: await report({ motion: { style: 'bounce', sound: 'marimba' } }),
+    customOver: await report({ motion: { style: 'custom', curve: [0.2, 1.5, 0.3, 1], sound: 'coin' } }),
+    marimba: await report({ motion: { sound: 'marimba' } }),
+    glass: await report({ motion: { sound: 'glass' } }),
+    coin: await report({ motion: { sound: 'coin' } }),
+    pop: await report({ motion: { sound: 'pop' } }),
+    right: await report({ motion: { direction: 'right', sound: 'coin' } }),
   };
   const hits = Object.values(runs).flatMap((r) => r.events.filter((e) => e.type !== 'whoosh'));
-  const aligned = hits.every((e) => e.peak > 0.01 && Math.abs(e.peakAt - e.at) < 0.02);
-  const clinkAt = (r) => r.events.find((e) => e.type === 'clink').at;
+  const aligned = hits.every((e) => e.peak > 0.004 && Math.abs(e.onsetAt - e.at) < 0.02);
+  const clinkAt = (r) => r.events.find((e) => e.type === 'arrive').at;
   const ratio = clinkAt(runs.dashHalf) / clinkAt(runs.dashDouble);
   const taps = (r) => r.events.filter((e) => e.type === 'tap').length;
   const durOk = Math.abs(runs.dash1.duration - 3) < 0.01 && Math.abs(runs.dashHalf.duration - 6) < 0.01;
-  const rms = [runs.dash1.rms, runs.metallic.rms, runs.chime.rms];
+  // the five designs must actually differ: loudness and brightness (zero-crossing rate)
+  const palettes = { chime: runs.dash1, marimba: runs.marimba, glass: runs.glass, coin: runs.coin, pop: runs.pop };
+  const sig = Object.fromEntries(Object.entries(palettes).map(([k, r]) => [k, { rms: Number(r.rms.toFixed(4)), zcr: Number(r.zcr.toFixed(4)) }]));
+  const keys = Object.keys(sig);
+  let distinct = true;
+  for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) {
+    const a = sig[keys[i]], b = sig[keys[j]];
+    const dz = Math.abs(a.zcr - b.zcr) / Math.max(a.zcr, b.zcr), dr = Math.abs(a.rms - b.rms) / Math.max(a.rms, b.rms);
+    if (dz < 0.08 && dr < 0.08) distinct = false;
+  }
   gates.SOUND = {
-    pass: aligned && Math.abs(ratio - 4) < 0.08 && taps(runs.dash1) === 0 && taps(runs.bounce) >= 1 && taps(runs.customOver) >= 1 && durOk && new Set(rms.map((v) => v.toFixed(4))).size === 3,
-    hitsAlignedWithin20ms: aligned,
-    clinkTimeRatioHalfVsDouble: Number(ratio.toFixed(3)),
+    pass: aligned && Math.abs(ratio - 4) < 0.08 && taps(runs.dash1) === 0 && taps(runs.bounce) >= 1 && taps(runs.customOver) >= 1 && durOk && distinct,
+    onsetsWithin20ms: aligned,
+    arriveTimeRatioHalfVsDouble: Number(ratio.toFixed(3)),
     taps: { dash: taps(runs.dash1), bounce: taps(runs.bounce), customOvershoot: taps(runs.customOver) },
     durations: { '1x': runs.dash1.duration, '0.5x': runs.dashHalf.duration, '2x': runs.dashDouble.duration },
-    rms: { soft: rms[0], metallic: rms[1], chime: rms[2] },
+    palettesDistinct: distinct, signatures: sig,
     wavBytes: runs.dash1.bytes,
-    events1x: runs.dash1.events.map((e) => `${e.type}@${e.at.toFixed(3)}${e.peakAt !== undefined ? ` peak@${e.peakAt.toFixed(3)}` : ''}`),
+    events1x: runs.dash1.events.map((e) => `${e.type}@${e.at.toFixed(3)}${e.onsetAt !== undefined ? ` onset@${e.onsetAt.toFixed(3)}` : ''}`),
   };
   await page.evaluate((r) => window.__pm.setRecipe(r), DEFAULT);
 

@@ -150,7 +150,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, .panel::-webkit-scrollbar { di
 .ripples input:checked + .face .rglyph { stroke: var(--ink); }
 .ripples input:checked + .face .rglyph .c { fill: var(--ink); stroke: var(--ink); }
 .ripples input:checked + .face .rglyph .h { fill: var(--ink); opacity: .2; }
-.sounds { grid-template-columns: repeat(4, 1fr); }
+.sounds { grid-template-columns: repeat(3, 1fr); }
 .sglyph { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
 .sglyph .s { fill: var(--line-2); }
 .ripples input:checked + .face .sglyph .s { fill: var(--ink); }

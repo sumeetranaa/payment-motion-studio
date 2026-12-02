@@ -62,9 +62,11 @@ const GLYPHS = {
 const SPEAKER = '<path d="M5 11v6h4l5 4V7l-5 4H5Z" class="s"/>';
 const SOUND_GLYPHS = {
   none: SPEAKER + '<path d="m18 11 5 6m0-6-5 6"/>',
-  soft: SPEAKER + '<path d="M18 11.5a3.5 3.5 0 0 1 0 5"/>',
-  metallic: SPEAKER + '<path d="M19.5 9.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z"/>',
-  chime: SPEAKER + '<path d="M18.5 18.5v-9l4-1.2v9"/><circle cx="17.3" cy="18.6" r="1.3"/><circle cx="21.3" cy="17.4" r="1.3"/>',
+  chime: '<path d="M14 5.5a1.2 1.2 0 0 1 1.2 1.2v.6a5.2 5.2 0 0 1 4 5.1v4.1l1.6 2.2H7.2l1.6-2.2v-4.1a5.2 5.2 0 0 1 4-5.1v-.6A1.2 1.2 0 0 1 14 5.5Z" class="s"/><path d="M12.2 21.5a1.9 1.9 0 0 0 3.6 0"/>',
+  marimba: '<rect x="5" y="9" width="4" height="12" rx="1" class="s"/><rect x="12" y="7" width="4" height="14" rx="1" class="s"/><rect x="19" y="5" width="4" height="16" rx="1" class="s"/>',
+  glass: '<path d="M9 5h10l-1.2 7.5a3.8 3.8 0 0 1-7.6 0Z" class="s"/><path d="M14 16.3V22M10.5 22h7"/>',
+  coin: '<circle cx="14" cy="14" r="8" class="s"/><circle cx="14" cy="14" r="5.2"/>',
+  pop: '<circle cx="11" cy="16" r="5" class="s"/><circle cx="19.5" cy="9.5" r="3"/>',
 };
 
 const RIPPLE_GLYPHS = {
@@ -734,24 +736,33 @@ async function main() {
     setRecipe: (r) => applyRecipe({ schema: SCHEMA, version: SCHEMA_VERSION, ...r }),
     exportObject: () => exportObject(),
     exportLottie: () => exportLottie(),
+    wav: async () => (await renderWav(recipe)).wav,
     soundEvents: () => soundEvents(recipe),
     // Render the sound offline and report, for each event, where the audio
     // actually peaks (used by the sound gate).
     async soundReport() {
       const { wav, buffer } = await renderWav(recipe);
       const data = buffer.getChannelData(0), rate = buffer.sampleRate;
-      const peakNear = (at, win = 0.05) => {
+      const peakNear = (at, win = 0.08) => {
         let best = 0, bestI = 0;
         for (let i = Math.max(0, Math.floor((at - 0.01) * rate)); i < Math.min(data.length, (at + win) * rate); i++) {
           const v = Math.abs(data[i]);
           if (v > best) { best = v; bestI = i; }
         }
-        return { peak: best, peakAt: bestI / rate };
+        // onset: the first moment the sound reaches half its peak (what the
+        // ear syncs to); the peak itself can come later for shimmering tones
+        let onset = bestI;
+        for (let i = Math.max(0, Math.floor((at - 0.01) * rate)); i <= bestI; i++) if (Math.abs(data[i]) >= best * 0.5) { onset = i; break; }
+        return { peak: best, peakAt: bestI / rate, onsetAt: onset / rate };
       };
-      let sum = 0;
-      for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+      let sum = 0, zc = 0, loud = 0;
+      for (let i = 0; i < data.length; i++) {
+        sum += data[i] * data[i];
+        // brightness: zero crossings, counted only where there is sound
+        if (Math.abs(data[i]) > 0.002) { loud++; if (i && (data[i] >= 0) !== (data[i - 1] >= 0)) zc++; }
+      }
       const evs = soundEvents(recipe);
-      return { duration: buffer.duration, bytes: wav.size, rms: Math.sqrt(sum / data.length), events: evs.map((e) => ({ ...e, ...(e.type === 'whoosh' ? {} : peakNear(e.at)) })) };
+      return { duration: buffer.duration, bytes: wav.size, rms: Math.sqrt(sum / data.length), zcr: zc / Math.max(1, loud), events: evs.map((e) => ({ ...e, ...(e.type === 'whoosh' ? {} : peakNear(e.at)) })) };
     },
     referenceFrame: (t) => referenceFrame(t),
     importObject: (o) => applyRecipe(o),

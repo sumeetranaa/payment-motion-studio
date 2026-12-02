@@ -8,7 +8,7 @@ Design the moment after someone pays. A 3D coin launches up the screen (or in fr
 
 ## Controls
 
-Direction · Animation (Dash, Spin, Toss, Bounce, or Custom with your own bezier curve) · Speed (3 s by default) · Ripple (None, Soft, Echo, Pulse, Halo) · Sound (None, Soft, Metallic, Chime) · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
+Direction · Animation (Dash, Spin, Toss, Bounce, or Custom with your own bezier curve) · Speed (3 s by default) · Ripple (None, Soft, Echo, Pulse, Halo) · Sound (None, Chime, Marimba, Glass, Coin, Pop) · Metal (gold, silver, bronze) · Finish (polished, brushed, matte, worn) · Symbol (₹, $, €, £, ¥ or your initials) · Design (classic, minimal, guilloche, sunburst)
 
 ![The four animations, bottom to top](media/motion.png)
 
@@ -27,7 +27,7 @@ lottie.loadAnimation({ container: el, path: '/payment-motion.json', renderer: 's
 
 ## Sound
 
-**Export sound** downloads `payment-motion.wav`, the same length as the animation and in sync with its markers. Start both at the same moment in your app. The sounds are generated from the motion: the whoosh follows the coin's speed, the clink lands on arrival, and the chime plays as the tick lands. They follow your speed, animation style and custom curve.
+**Export sound** downloads `payment-motion.wav`, the same length as the animation and in sync with its markers. Start both at the same moment in your app. The sounds are generated from the motion: one plays as the coin arrives (and on any bounce) and another as the tick lands. With Coin, a soft swish also follows the coin's speed. They follow your speed, animation style and custom curve.
 
 ## How it was built
 

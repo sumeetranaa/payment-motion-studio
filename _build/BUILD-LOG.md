@@ -154,6 +154,24 @@ Fix: the build now writes the same app page at the repository root (pointing
 into docs/assets), so the site opens at /payment-motion-studio/ directly with
 either Pages setting.
 
+
+### 2 Dec 2026 — eighth correction: the sounds themselves
+
+> "I also don't like the sound effect, and I noticed that in all the options, the same sound effect is playing. Try some very genuine, natural, and widely accepted, smooth and ear pleasing sound effect. Find the 4 or 5 good one and place them there."
+
+He was right: the three options were the same four ingredients at different
+volumes. Replaced with five distinct designs, each with its own instrument for
+the arrival, any bounce and "done": **Chime** (two soft rising bell notes),
+**Marimba** (warm wooden three-note rise), **Glass** (one pure shimmering ting),
+**Coin** (swish in flight, clink on arrival, light ting), **Pop** (two soft
+rounded pops) — plus None. All share a small soft room reverb; the whoosh is
+kept only for Coin. Old recipes map soft → chime, metallic → coin. The sound
+gate now also checks the five are measurably different (loudness and
+brightness) and that every sound *starts* within 20 ms of its motion moment.
+Five rendered WAVs were sent to Sumeet to judge by ear; I cannot hear them.
+
+Also from him: "don't show these standard scroll bar of browser [...] But allow person to scroll down." Scroll bars hidden on the page and the panel; wheel, trackpad, touch and keyboard scrolling kept; the desktop page now fits the window exactly (a 2 px overflow was making the whole page scroll as well as the panel).
+
 ## AI did / Sumeet decided
 
 | Pass | What the AI changed | Which decision of Sumeet's it served |
@@ -261,6 +279,8 @@ totalFrames equals the file's frame count.
 
 | 15 | Sound (picker + WAV export), version-stamped assets, app served at the site root | 11/11 incl. new SOUND gate: hits peak within 20 ms of their motion moments; clink time ratio 0.5× vs 2× = 3.99 (ideal 4); taps: Dash 0, Bounce 1, overshooting custom 1 | `passes/m1-15` |
 
+| 16–17 | Scroll bars hidden, desktop page fits the window; five distinct sound designs | 11/11 (SOUND: onsets within 20 ms; palettes distinct) | `passes/m1-16`, `m1-17` |
+
 ---
 
 ## Honest failures
@@ -327,3 +347,6 @@ totalFrames equals the file's frame count.
     were live, but Sumeet's browser still showed the old stylesheet. Verifying
     that the server had the new file was not enough; asset URLs now change
     with every build so no browser can hold on to an old version.
+15. **Three sound "options" that were one sound.** I varied the mix levels of
+    the same four ingredients and called them palettes; Sumeet heard straight
+    away that they were the same. The gate now measures that options differ.
