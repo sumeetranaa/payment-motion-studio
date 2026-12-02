@@ -144,6 +144,11 @@ button { cursor: pointer; }
 .ripples input:checked + .face .rglyph { stroke: var(--ink); }
 .ripples input:checked + .face .rglyph .c { fill: var(--ink); stroke: var(--ink); }
 .ripples input:checked + .face .rglyph .h { fill: var(--ink); opacity: .2; }
+.sounds { grid-template-columns: repeat(4, 1fr); }
+.sglyph { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; }
+.sglyph .s { fill: var(--line-2); }
+.ripples input:checked + .face .sglyph .s { fill: var(--ink); }
+.exports { display: flex; gap: 8px; flex: none; }
 .speed { display: flex; align-items: center; gap: 14px; }
 .speed input { flex: 1; accent-color: var(--ink); margin: 0; height: 24px; }
 .speed output { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 92px; text-align: right; }

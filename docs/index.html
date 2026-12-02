@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Payment Motion Studio</title>
 <meta name="description" content="Design the coin animation that plays after someone pays, and export it as JSON.">
-<link rel="stylesheet" href="assets/studio.css">
+<link rel="stylesheet" href="assets/studio.css?v=ea4b7e11af">
 <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
@@ -14,7 +14,10 @@
     <h1>Payment Motion Studio</h1>
     <p>Set up the controls as you like. Once your animation feels right, export the JSON and use it in your codebase.</p>
   </div>
+  <div class="exports">
+  <button type="button" class="btn" id="export-sound"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3l4 3.25V4.75L6.5 8h-3Z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5"/></svg>Export sound</button>
   <button type="button" class="btn btn-primary" id="export"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v9M6.5 9.5 10 13l3.5-3.5M4 13.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-1.5"/></svg>Export JSON</button>
+  </div>
 </header>
 
 <main class="studio">
@@ -72,6 +75,10 @@
       <div class="ripples" id="ripple"></div>
     </fieldset>
     <fieldset class="group">
+      <legend>Sound</legend>
+      <div class="ripples sounds" id="sound"></div>
+    </fieldset>
+    <fieldset class="group">
       <legend>Metal</legend>
       <div class="metals" id="metal"></div>
     </fieldset>
@@ -92,6 +99,6 @@
   </aside>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="assets/studio.js"></script>
+<script type="module" src="assets/studio.js?v=ea4b7e11af"></script>
 </body>
 </html>

@@ -13,12 +13,13 @@ export const OPTIONS = {
   finish: ['polished', 'brushed', 'matte', 'worn'],
   design: ['classic', 'minimal', 'guilloche', 'sunburst'],
   ripple: ['none', 'soft', 'echo', 'pulse', 'halo'],
+  sound: ['none', 'soft', 'metallic', 'chime'],
 };
 
 export const SPEED = { min: 0.5, max: 2, step: 0.05 };
 
 export const DEFAULTS = Object.freeze({
-  motion: { style: 'dash', direction: 'up', speed: 1, ripple: 'soft', curve: [0.08, 0.75, 0.35, 1] },
+  motion: { style: 'dash', direction: 'up', speed: 1, ripple: 'soft', sound: 'soft', curve: [0.08, 0.75, 0.35, 1] },
   coin: { metal: 'gold', finish: 'polished', design: 'classic', symbol: '₹' },
   seed: 2026,
 });
@@ -53,6 +54,7 @@ export function readRecipe(obj) {
     const [a, b2, c, d] = m.curve;
     r.motion.curve = [Math.min(1, Math.max(0, a)), Math.min(2, Math.max(-1, b2)), Math.min(1, Math.max(0, c)), Math.min(2, Math.max(-1, d))];
   }
+  r.motion.sound = pick(m.sound, OPTIONS.sound, r.motion.sound);
   r.motion.ripple = m.ripple === false ? 'none' : m.ripple === true ? 'soft' : pick(m.ripple, OPTIONS.ripple, r.motion.ripple);
   r.coin.metal = pick(c.metal, OPTIONS.metal, r.coin.metal);
   r.coin.finish = pick(c.finish, OPTIONS.finish, r.coin.finish);

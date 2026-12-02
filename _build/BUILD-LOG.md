@@ -128,6 +128,32 @@ black, like every other control. Metal colours appear only in the Metal
 swatches (and on the coin and its ripple on the phone, which follow the chosen
 metal).
 
+
+### 2 Dec 2026 — seventh request: sound
+
+> "Is it feasible to add a sound effect [...] And do that sound effect also get into JSON or not?" — then: "Yeah, it works for me. And do that sound effect also matches the way I slow down [...] and also when I'm trying to different kind of animation, do that sound effect also maintain, or it feels like something break."
+
+Decision recorded: sound lives in the studio and exports as a separate WAV
+(not inside the Lottie: Lottie audio layers are only partly supported on the
+web, and in my understanding not by the iOS/Android libraries — not verified).
+Built: a Sound picker (None, Soft, Metallic, Chime), synthesised with Web Audio
+and placed from the motion itself — whoosh follows the coin's speed frame by
+frame, clink at arrival, softer tap on each real bounce (Bounce, overshooting
+custom curves; not Dash's tiny settle), ting as the tick lands, two-note chime.
+Pitch follows the metal; left to right pans across the stereo field. "Export
+sound" downloads a WAV of exactly the animation's length.
+
+### 2 Dec 2026 — the address and the stale icons
+
+> "I'm still able to see the ripple settings in golden color [...] on the live website [...] why the project [...] open under payment motion studio / docs [...] docs is not needed."
+
+Cause 1: browsers kept the old stylesheet (GitHub Pages lets them cache files
+for a while). Fix: every build stamps asset URLs with a content hash (?v=…).
+Cause 2: Pages serves the branch root, and the root page forwarded to /docs/.
+Fix: the build now writes the same app page at the repository root (pointing
+into docs/assets), so the site opens at /payment-motion-studio/ directly with
+either Pages setting.
+
 ## AI did / Sumeet decided
 
 | Pass | What the AI changed | Which decision of Sumeet's it served |
@@ -233,6 +259,8 @@ totalFrames equals the file's frame count.
 
 | 14 | Custom bezier curve editor (Figma-style) as a fifth animation; number boxes lost their values to the browser's spinner arrows and the default handles overlapped — both fixed after looking at the capture | 10/10, plus a curve-editor check (opens for Custom; keyboard moves a handle) | `passes/m1-14` |
 
+| 15 | Sound (picker + WAV export), version-stamped assets, app served at the site root | 11/11 incl. new SOUND gate: hits peak within 20 ms of their motion moments; clink time ratio 0.5× vs 2× = 3.99 (ideal 4); taps: Dash 0, Bounce 1, overshooting custom 1 | `passes/m1-15` |
+
 ---
 
 ## Honest failures
@@ -295,3 +323,7 @@ totalFrames equals the file's frame count.
     round-tripped in my own studio. Sumeet tried it where a designer would — a
     Lottie player — and it failed. The test I should have run from the start is
     the one that now gates the export: play the file in the real player.
+14. **"Fixed" is not the same as "fixed on his screen".** The neutral icons
+    were live, but Sumeet's browser still showed the old stylesheet. Verifying
+    that the server had the new file was not enough; asset URLs now change
+    with every build so no browser can hold on to an old version.

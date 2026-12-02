@@ -10,6 +10,7 @@ import { DEFAULTS, OPTIONS, CURRENCY_SYMBOLS, SCHEMA, SCHEMA_VERSION, clone, rea
 import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST, TIME, DEFAULT_CURVE } from './motion.js';
 import { RIPPLE_STYLES, RIPPLE_COLOR, rippleRing } from './ripple.js';
 import { buildLottie } from './lottie.js';
+import { SOUND_STYLES, scheduleSound, soundEvents, renderWav } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,6 +58,15 @@ const GLYPHS = {
 };
 
 // Small drawn glyphs for the ripple styles.
+// Sound glyphs: a speaker with what it adds (neutral, like the other icons).
+const SPEAKER = '<path d="M5 11v6h4l5 4V7l-5 4H5Z" class="s"/>';
+const SOUND_GLYPHS = {
+  none: SPEAKER + '<path d="m18 11 5 6m0-6-5 6"/>',
+  soft: SPEAKER + '<path d="M18 11.5a3.5 3.5 0 0 1 0 5"/>',
+  metallic: SPEAKER + '<path d="M19.5 9.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1Z"/>',
+  chime: SPEAKER + '<path d="M18.5 18.5v-9l4-1.2v9"/><circle cx="17.3" cy="18.6" r="1.3"/><circle cx="21.3" cy="17.4" r="1.3"/>',
+};
+
 const RIPPLE_GLYPHS = {
   none: '<circle cx="14" cy="14" r="5.5" class="c"/><path d="M5 23 23 5" class="x"/>',
   soft: '<circle cx="14" cy="14" r="5.5" class="c"/><circle cx="14" cy="14" r="11" opacity=".55"/>',
@@ -181,6 +191,7 @@ function radio(name, value, faceHTML, label) {
 function buildControls() {
   $('direction').innerHTML = OPTIONS.direction.map((v) => radio('direction', v, `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${COPY.direction[v][1]}</svg>${COPY.direction[v][0]}`)).join('');
   $('style').innerHTML = OPTIONS.style.map((v) => radio('style', v, `<svg class="glyph" viewBox="0 0 32 20" aria-hidden="true">${GLYPHS[v]}</svg><b>${COPY.style[v][0]}</b><span>${COPY.style[v][1]}</span>`)).join('');
+  $('sound').innerHTML = OPTIONS.sound.map((v) => radio('sound', v, `<svg class="rglyph sglyph" viewBox="0 0 28 28" aria-hidden="true">${SOUND_GLYPHS[v]}</svg>${SOUND_STYLES[v].label}`)).join('');
   $('ripple').innerHTML = OPTIONS.ripple.map((v) => radio('ripple', v, `<svg class="rglyph" viewBox="0 0 28 28" aria-hidden="true">${RIPPLE_GLYPHS[v]}</svg>${RIPPLE_STYLES[v].label}`)).join('');
   $('metal').innerHTML = OPTIONS.metal.map((v) => {
     const [n, a, b, c] = COPY.metal[v];
@@ -195,6 +206,7 @@ function buildControls() {
   on('style', (v) => update((r) => (r.motion.style = v)));
   buildCurveEditor();
   on('ripple', (v) => update((r) => (r.motion.ripple = v)));
+  on('sound', (v) => update((r) => (r.motion.sound = v)));
   on('metal', (v) => update((r) => (r.coin.metal = v)));
   on('finish', (v) => update((r) => (r.coin.finish = v)));
   on('design', (v) => update((r) => (r.coin.design = v)));
@@ -217,6 +229,8 @@ function syncControls() {
   check('style', recipe.motion.style);
   syncCurve();
   check('ripple', recipe.motion.ripple);
+  check('sound', recipe.motion.sound);
+  $('export-sound').hidden = recipe.motion.sound === 'none';
   check('metal', recipe.coin.metal);
   check('finish', recipe.coin.finish);
   check('design', recipe.coin.design);
@@ -461,9 +475,43 @@ function tick(now) {
   else stop();
 }
 
-function play() {
+// ------------------------------------------------------------------ audio
+// Browsers only allow sound after a click or key press, so the audio context
+// is created on the first gesture. Each playback stops the previous sounds
+// and schedules new ones on the audio clock, with the animation starting at
+// the same instant.
+let audio = null;
+let liveNodes = [];
+function ensureAudio() {
+  if (!audio) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audio = new AC();
+  }
+  if (audio.state === 'suspended') audio.resume();
+  return audio;
+}
+function stopSound() {
+  for (const n of liveNodes) {
+    try { if (n.stop) n.stop(); } catch { /* already stopped */ }
+    try { n.disconnect(); } catch { /* already disconnected */ }
+  }
+  liveNodes = [];
+}
+let playId = 0;
+
+async function play() {
+  const id = ++playId;
+  stopSound();
+  if (audio && audio.state !== 'running') { try { await audio.resume(); } catch { /* stays silent */ } }
+  if (id !== playId) return; // a newer play() started meanwhile
   cancelAnimationFrame(state.raf);
+  const lead = 0.05; // tiny head start so the first sound is not clipped
   state.t = 0;
+  if (audio && audio.state === 'running' && recipe.motion.sound !== 'none') {
+    liveNodes = scheduleSound(audio, audio.destination, recipe, audio.currentTime + lead, { reducedMotion: calm() });
+    state.t = -lead;
+  }
   state.last = 0;
   state.playing = true;
   $('play-label').textContent = 'Playing';
@@ -569,6 +617,25 @@ async function referenceFrame(t) {
 }
 
 let exporting = false;
+async function downloadSound() {
+  if (recipe.motion.sound === 'none') return;
+  const btn = $('export-sound');
+  btn.setAttribute('aria-busy', 'true');
+  try {
+    const { wav } = await renderWav(recipe);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(wav);
+    a.download = 'payment-motion.wav';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`payment-motion.wav downloaded · ${Math.round(wav.size / 1024)} KB · ${durationOf(recipe).toFixed(1)} s, matches the JSON`);
+  } finally {
+    btn.removeAttribute('aria-busy');
+  }
+}
+
 async function download() {
   if (exporting || !stage) return;
   exporting = true;
@@ -635,6 +702,11 @@ async function main() {
     $('theme').setAttribute('aria-label', dark ? 'Switch the phone to light' : 'Switch the phone to dark');
   });
   $('export').addEventListener('click', download);
+  $('export-sound').addEventListener('click', downloadSound);
+  // create the audio context on the first gesture anywhere on the page
+  const unlock = () => { ensureAudio(); window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
   $('rm-toggle').addEventListener('click', () => {
     motionPref.forceFull = !motionPref.forceFull;
     $('rm-toggle').textContent = motionPref.forceFull ? 'Show calm version' : 'Show full motion';
@@ -662,6 +734,25 @@ async function main() {
     setRecipe: (r) => applyRecipe({ schema: SCHEMA, version: SCHEMA_VERSION, ...r }),
     exportObject: () => exportObject(),
     exportLottie: () => exportLottie(),
+    soundEvents: () => soundEvents(recipe),
+    // Render the sound offline and report, for each event, where the audio
+    // actually peaks (used by the sound gate).
+    async soundReport() {
+      const { wav, buffer } = await renderWav(recipe);
+      const data = buffer.getChannelData(0), rate = buffer.sampleRate;
+      const peakNear = (at, win = 0.05) => {
+        let best = 0, bestI = 0;
+        for (let i = Math.max(0, Math.floor((at - 0.01) * rate)); i < Math.min(data.length, (at + win) * rate); i++) {
+          const v = Math.abs(data[i]);
+          if (v > best) { best = v; bestI = i; }
+        }
+        return { peak: best, peakAt: bestI / rate };
+      };
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+      const evs = soundEvents(recipe);
+      return { duration: buffer.duration, bytes: wav.size, rms: Math.sqrt(sum / data.length), events: evs.map((e) => ({ ...e, ...(e.type === 'whoosh' ? {} : peakNear(e.at)) })) };
+    },
     referenceFrame: (t) => referenceFrame(t),
     importObject: (o) => applyRecipe(o),
     info: () => (stage ? stage.info() : null),

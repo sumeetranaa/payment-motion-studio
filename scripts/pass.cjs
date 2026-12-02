@@ -152,6 +152,38 @@ async function shot(page, recipe, t, file, clip) {
     compare, playerLogs, totalFrames: total, fps: fr, bytes: lottieText.length, assets: lottie.assets.length, layers: lottie.layers.length,
   };
 
+  // SOUND: every hit peaks where the motion says; timing follows speed and
+  // style; palettes differ. (Rendered offline, the same path as the export.)
+  const report = async (patch) => page.evaluate(async (r) => { window.__pm.setRecipe(r); return window.__pm.soundReport(); }, merge(patch));
+  const runs = {
+    dash1: await report({}),
+    dashHalf: await report({ motion: { speed: 0.5 } }),
+    dashDouble: await report({ motion: { speed: 2 } }),
+    bounce: await report({ motion: { style: 'bounce' } }),
+    customOver: await report({ motion: { style: 'custom', curve: [0.2, 1.5, 0.3, 1] } }),
+    metallic: await report({ motion: { sound: 'metallic' } }),
+    chime: await report({ motion: { sound: 'chime' } }),
+    right: await report({ motion: { direction: 'right' } }),
+  };
+  const hits = Object.values(runs).flatMap((r) => r.events.filter((e) => e.type !== 'whoosh'));
+  const aligned = hits.every((e) => e.peak > 0.01 && Math.abs(e.peakAt - e.at) < 0.02);
+  const clinkAt = (r) => r.events.find((e) => e.type === 'clink').at;
+  const ratio = clinkAt(runs.dashHalf) / clinkAt(runs.dashDouble);
+  const taps = (r) => r.events.filter((e) => e.type === 'tap').length;
+  const durOk = Math.abs(runs.dash1.duration - 3) < 0.01 && Math.abs(runs.dashHalf.duration - 6) < 0.01;
+  const rms = [runs.dash1.rms, runs.metallic.rms, runs.chime.rms];
+  gates.SOUND = {
+    pass: aligned && Math.abs(ratio - 4) < 0.08 && taps(runs.dash1) === 0 && taps(runs.bounce) >= 1 && taps(runs.customOver) >= 1 && durOk && new Set(rms.map((v) => v.toFixed(4))).size === 3,
+    hitsAlignedWithin20ms: aligned,
+    clinkTimeRatioHalfVsDouble: Number(ratio.toFixed(3)),
+    taps: { dash: taps(runs.dash1), bounce: taps(runs.bounce), customOvershoot: taps(runs.customOver) },
+    durations: { '1x': runs.dash1.duration, '0.5x': runs.dashHalf.duration, '2x': runs.dashDouble.duration },
+    rms: { soft: rms[0], metallic: rms[1], chime: rms[2] },
+    wavBytes: runs.dash1.bytes,
+    events1x: runs.dash1.events.map((e) => `${e.type}@${e.at.toFixed(3)}${e.peakAt !== undefined ? ` peak@${e.peakAt.toFixed(3)}` : ''}`),
+  };
+  await page.evaluate((r) => window.__pm.setRecipe(r), DEFAULT);
+
   // G5: axe + keyboard reach + visible focus.
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   const axe = await page.evaluate(async () => {
@@ -189,7 +221,7 @@ async function shot(page, recipe, t, file, clip) {
   await page.screenshot({ path: path.join(out, 'curve-editor.png'), clip: { x: 1048, y: 64, width: 392, height: 560 } });
   gates.customCurve = { editorShown, curveAfterKeys: curveAfter, keysWork: curveAfter[0] === 0.13 && curveAfter[1] === 0.76 };
   await page.evaluate((r) => window.__pm.setRecipe(r), DEFAULT);
-  const needed = ['export', 'theme', 'play', 'direction', 'style', 'speed', 'ripple', 'metal', 'finish', 'symbol', 'initials', 'design'];
+  const needed = ['export-sound', 'export', 'theme', 'play', 'direction', 'style', 'speed', 'ripple', 'sound', 'metal', 'finish', 'symbol', 'initials', 'design'];
   const missing = needed.filter((k) => !reached.has(k));
   const serious = axe.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   gates.G5 = { pass: serious.length === 0 && missing.length === 0 && ringOk && arrowWorks, axe, missingFromTabOrder: missing, focusRingVisible: ringOk, arrowKeysChangeRadios: arrowWorks };

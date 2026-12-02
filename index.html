@@ -2,12 +2,103 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Payment Motion Studio</title>
-<meta http-equiv="refresh" content="0; url=docs/">
-<link rel="canonical" href="docs/">
-<script>location.replace('docs/' + location.search);</script>
+<meta name="description" content="Design the coin animation that plays after someone pays, and export it as JSON.">
+<link rel="stylesheet" href="docs/assets/studio.css?v=ea4b7e11af">
+<link rel="preload" href="docs/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
-<p><a href="docs/">Open Payment Motion Studio</a></p>
+<header class="top">
+  <div class="title">
+    <h1>Payment Motion Studio</h1>
+    <p>Set up the controls as you like. Once your animation feels right, export the JSON and use it in your codebase.</p>
+  </div>
+  <div class="exports">
+  <button type="button" class="btn" id="export-sound"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3l4 3.25V4.75L6.5 8h-3Z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5"/></svg>Export sound</button>
+  <button type="button" class="btn btn-primary" id="export"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v9M6.5 9.5 10 13l3.5-3.5M4 13.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-1.5"/></svg>Export JSON</button>
+  </div>
+</header>
+
+<main class="studio">
+  <section class="stage" aria-label="Preview">
+    <div class="phone-slot" id="phone-slot">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen">
+          <canvas id="trail" aria-hidden="true"></canvas>
+          <canvas id="gl" role="img" aria-label="A coin launches, stops in the middle and turns to show a tick"></canvas>
+          <button type="button" class="theme" id="theme" aria-pressed="false" aria-label="Switch the phone to dark"><span class="knob"></span></button>
+          <div class="fallback" id="fallback" hidden>
+            <div class="flat-coin">✓</div>
+            <p>This browser could not start 3D graphics (WebGL). The controls and Export still work.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="play" id="play"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none"/></svg><span id="play-label">Play</span></button>
+    <p class="rm-note" id="rm-note" hidden>Reduced motion is on, so this shows a calm version. <button type="button" class="link" id="rm-toggle">Show full motion</button></p>
+  </section>
+
+  <aside class="panel" aria-label="Controls">
+    <fieldset class="group">
+      <legend>Direction</legend>
+      <div class="seg" id="direction"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Animation</legend>
+      <div class="cards" id="style"></div>
+      <div class="curve" id="curve-editor" hidden>
+        <svg id="curve-svg" viewBox="0 0 220 260" aria-label="Custom easing curve. Drag the two handles, or focus a handle and use the arrow keys.">
+          <rect x="20" y="70" width="180" height="120" class="box"/>
+          <path d="M20 190 L200 70" class="diag"/>
+          <line id="arm1" class="arm"/><line id="arm2" class="arm"/>
+          <path id="curve-path" class="path"/>
+          <circle cx="20" cy="190" r="3.5" class="end"/><circle cx="200" cy="70" r="3.5" class="end"/>
+          <circle id="h1" r="8" class="handle" tabindex="0" role="slider" aria-label="First handle"/>
+          <circle id="h2" r="8" class="handle" tabindex="0" role="slider" aria-label="Second handle"/>
+        </svg>
+        <div class="curve-side">
+          <div class="presets" id="curve-presets"></div>
+          <div class="nums" id="curve-nums"></div>
+        </div>
+      </div>
+    </fieldset>
+    <div class="group">
+      <label class="legend" for="speed">Speed</label>
+      <div class="speed">
+        <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+        <output id="speed-out" for="speed">1.00×</output>
+      </div>
+    </div>
+    <fieldset class="group">
+      <legend>Ripple</legend>
+      <div class="ripples" id="ripple"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Sound</legend>
+      <div class="ripples sounds" id="sound"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Metal</legend>
+      <div class="metals" id="metal"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Finish</legend>
+      <div class="seg" id="finish"></div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Symbol</legend>
+      <div class="symbols" id="symbol">
+        <label class="initials"><span class="sr">Your initials, up to 3 characters</span><input type="text" id="initials" maxlength="3" placeholder="Initials" autocomplete="off" spellcheck="false"></label>
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Design</legend>
+      <div class="designs" id="design"></div>
+    </fieldset>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="docs/assets/studio.js?v=ea4b7e11af"></script>
 </body>
 </html>

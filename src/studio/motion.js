@@ -31,7 +31,7 @@ export const BEATS = [
   { id: 'done', label: 'Done', at: 1.55 },
 ];
 
-const T = { launch: 0.14, flipA: 0.8, flipB: 1.2 };
+export const T = { launch: 0.14, flipA: 0.8, flipB: 1.2 };
 
 // Resting pose: centre, a slight tilt so the light reads the relief. The
 // resting face is the coin's reverse (the tick), hence the extra half turn.
@@ -136,7 +136,7 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   if (reducedMotion) {
     // Calm version: the coin is already in place; it turns to the tick gently.
     const f = easeInOutSine(seg(b, 0.3, 1.0));
-    return { pos: [REST.x, REST.y, 0.6], rot: [REST.rotX, 0.3 + (REST.rotY - 0.3) * f, 0], scale: 1, trail: 0, tick: b >= 0.3, envRot, ui };
+    return { pos: [REST.x, REST.y, 0.6], rot: [REST.rotX, 0.3 + (REST.rotY - 0.3) * f, 0], scale: 1, trail: 0, travel: 1, tick: b >= 0.3, envRot, ui };
   }
 
   // 1. Pull-back (anticipation): a short move against the direction of travel.
@@ -180,6 +180,8 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
     rot: [rotX, rotY, rotZ],
     scale: squash * land * grow,
     trail: speed,
+    // 0 → 1 along the path (can pass 1 on an overshoot); used by the sound
+    travel: k,
     // The reverse shows the tick only from the final flip on; in flight both
     // faces carry the currency (the reverse is hidden until the flip starts).
     tick: b >= T.flipA,
