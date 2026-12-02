@@ -384,7 +384,7 @@ function layoutPhone() {
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const header = document.querySelector('.top').offsetHeight;
-  const extra = 44 + 20 + ($('rm-note').hidden ? 0 : 36);
+  const extra = 44 + 22 + 6 + ($('rm-note').hidden ? 0 : 36); // Play button + gap + breathing room
   const availH = narrow ? window.innerHeight * 0.48 : window.innerHeight - header - padY - extra;
   const availW = stageEl.clientWidth - padX;
   const s = Math.max(0.3, Math.min(1.1, availH / 844, availW / 390));

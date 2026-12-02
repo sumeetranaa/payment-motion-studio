@@ -30,6 +30,10 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* No visible scroll bars (page and controls panel); scrolling still works
+   with the wheel, trackpad, touch and keyboard. */
+html, .panel { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, .panel::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
@@ -45,6 +49,8 @@ button { cursor: pointer; }
 
 /* ---------------------------------------------------------------- layout */
 .studio { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); min-height: 0; }
+/* desktop: the page never scrolls; only the controls panel does */
+@media (min-width: 901px) { body { height: 100vh; overflow: hidden; } .studio { height: calc(100vh - 64px); } .stage { min-height: 0; overflow: hidden; } }
 .stage { background: var(--stage); position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 28px 28px 24px; min-width: 0; min-height: calc(100vh - 64px); }
 
 /* phone: designed at 390×844 and scaled by JS to fit (see layoutPhone) */
