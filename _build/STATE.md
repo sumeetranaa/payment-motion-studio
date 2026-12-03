@@ -24,3 +24,7 @@
 - Sound rewritten: None, Ding (G5→B5 bell), Sparkle (C6–E6–G6–C7 glass run), Kalimba (G5→D6 plucks), Register (clink, click and bright bell), Coins (four-coin cascade), Soft (A5+C#6 pad). All synthesised; none copies a real product. Old saved names map to the nearest new one.
 - Gate: SOUND now lists any misaligned hit; metal partials above 16 kHz are skipped (they tripped a Web Audio range warning in G1).
 - Not verified: how the new sounds sound on real speakers.
+
+## Branches (3 Dec 2026)
+- Sumeet approved moving to `main`: `main` was fast-forwarded to `build` and is now the working branch. Pages should deploy from `main` (root); the Pages settings API is blocked from the session, so Sumeet switches it in Settings → Pages. `build` is kept in step until then.
+- Case study PDF updated: reader-directed notes removed, Glow redesign and the six sounds added.

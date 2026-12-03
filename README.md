@@ -40,7 +40,7 @@ Built with [three.js](https://threejs.org). The built site is plain static files
 
 The code was written with an AI coding assistant (Claude Code) and directed by Sumeet Rana. Each step was checked against written quality gates and independently reviewed. The decisions, corrections and failures are logged in [`_build/BUILD-LOG.md`](_build/BUILD-LOG.md).
 
-A full case study is on Sumeet's portfolio: **TODO: add the link once it is published.**
+A full case study, with real screenshots from every stage, is in [_build/Payment-Motion-Studio-Case-Study.pdf](_build/Payment-Motion-Studio-Case-Study.pdf).
 
 ## Licence
 
