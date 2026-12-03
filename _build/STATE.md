@@ -33,3 +33,6 @@
 - The phone was drawn at its full 390 x 844 size until the app script loaded, then shrank. A small inline script in index.html, right after the stage, now sets the scale before the first paint, using the same sum as layoutPhone(). Checked with the app script held back 1.5 s: the phone has its final height from the start at 1440x900, 1280x720 and 390x844.
 - Coin card subtitle now describes the coin, not the names of its four rows.
 - Gates: all pass (_build/passes/g2-02).
+
+## g2-03: browser tab icon
+- favicon.png (64 px) and apple-touch-icon.png (180 px) rendered from the gold header mark; copied to docs/assets by the build. Gates: all pass (_build/passes/g2-03).

@@ -25,6 +25,7 @@ await build({
   legalComments: 'linked',
 });
 cpSync('src/studio/studio.css', 'docs/assets/studio.css');
+for (const f of ['favicon.png', 'apple-touch-icon.png']) cpSync(`src/studio/${f}`, `docs/assets/${f}`);
 
 // Version-stamp the asset URLs so browsers fetch new files after every
 // update (GitHub Pages lets browsers reuse cached files for a while).
