@@ -76,7 +76,7 @@
       </div>
     </div>
     </section>
-    <section class="card" aria-labelledby="c-coin"><header class="card-head"><span class="num" aria-hidden="true">2</span><div class="titles"><h2 id="c-coin">Coin</h2><p>Metal, finish, symbol and design.</p></div><button type="button" class="info" data-info="coin" aria-label="About Coin" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg></button></header>
+    <section class="card" aria-labelledby="c-coin"><header class="card-head"><span class="num" aria-hidden="true">2</span><div class="titles"><h2 id="c-coin">Coin</h2><p>The coin itself: how it shines, and what it carries on its face.</p></div><button type="button" class="info" data-info="coin" aria-label="About Coin" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg></button></header>
     <fieldset class="group">
       <legend>Metal</legend>
       <div class="metals" id="metal"></div>
@@ -110,6 +110,20 @@
     </section>
   </aside>
 </main>
+<script>
+// Size the phone before the first paint, with the same sum as layoutPhone()
+// in main.js, so it never shows at full 390 x 844 while the app loads.
+(function () {
+  var st = document.querySelector('.stage'), cs = getComputedStyle(st);
+  var narrow = matchMedia('(max-width: 900px)').matches;
+  var rm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 36 : 0;
+  var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  var h = narrow ? innerHeight * 0.48 : innerHeight - document.querySelector('.top').offsetHeight - padY - 80 - rm;
+  var s = Math.max(0.3, Math.min(1.1, h / 844, (st.clientWidth - padX) / 390));
+  document.getElementById('phone-slot').style.setProperty('--s', s.toFixed(4));
+})();
+</script>
 <div class="info-pop" id="info" role="dialog" aria-label="About this section" tabindex="-1" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="docs/assets/studio.js?v=1def29d5a2"></script>

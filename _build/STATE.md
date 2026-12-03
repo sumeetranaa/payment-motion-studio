@@ -28,3 +28,8 @@
 ## Branches (3 Dec 2026)
 - Sumeet approved moving to `main`: `main` was fast-forwarded to `build` and is now the working branch. Pages should deploy from `main` (root); the Pages settings API is blocked from the session, so Sumeet switches it in Settings → Pages. `build` is kept in step until then.
 - Case study PDF updated: reader-directed notes removed, Glow redesign and the six sounds added.
+
+## g2-02: no oversized phone on load
+- The phone was drawn at its full 390 x 844 size until the app script loaded, then shrank. A small inline script in index.html, right after the stage, now sets the scale before the first paint, using the same sum as layoutPhone(). Checked with the app script held back 1.5 s: the phone has its final height from the start at 1440x900, 1280x720 and 390x844.
+- Coin card subtitle now describes the coin, not the names of its four rows.
+- Gates: all pass (_build/passes/g2-02).
