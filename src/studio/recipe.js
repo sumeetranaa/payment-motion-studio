@@ -7,13 +7,13 @@ export const SCHEMA_VERSION = 1;
 export const CURRENCY_SYMBOLS = ['₹', '$', '€', '£', '¥'];
 
 export const OPTIONS = {
-  style: ['dash', 'spin', 'toss', 'bounce', 'custom'],
+  style: ['dash', 'spin', 'toss', 'bounce', 'glide', 'custom'],
   direction: ['up', 'right'],
   metal: ['gold', 'silver', 'bronze'],
   finish: ['polished', 'brushed', 'matte', 'worn'],
   design: ['classic', 'minimal', 'guilloche', 'sunburst'],
   ripple: ['none', 'soft', 'echo', 'pulse', 'halo'],
-  sound: ['none', 'chime', 'marimba', 'glass', 'coin', 'pop'],
+  sound: ['none', 'ding', 'sparkle', 'kalimba', 'register', 'coins', 'soft'],
 };
 
 export const SPEED = { min: 0.5, max: 2, step: 0.05 };
@@ -54,8 +54,9 @@ export function readRecipe(obj) {
     const [a, b2, c, d] = m.curve;
     r.motion.curve = [Math.min(1, Math.max(0, a)), Math.min(2, Math.max(-1, b2)), Math.min(1, Math.max(0, c)), Math.min(2, Math.max(-1, d))];
   }
-  // older names: soft → chime, metallic → coin
-  r.motion.sound = pick({ soft: 'chime', metallic: 'coin' }[m.sound] || m.sound, OPTIONS.sound, r.motion.sound);
+  // older names map to the nearest current sound
+  const OLD = { soft: 'ding', metallic: 'register', chime: 'ding', marimba: 'kalimba', glass: 'sparkle', coin: 'register', pop: 'soft' };
+  r.motion.sound = pick(OPTIONS.sound.includes(m.sound) ? m.sound : OLD[m.sound], OPTIONS.sound, r.motion.sound);
   r.motion.ripple = m.ripple === false ? 'none' : m.ripple === true ? 'soft' : pick(m.ripple, OPTIONS.ripple, r.motion.ripple);
   r.coin.metal = pick(c.metal, OPTIONS.metal, r.coin.metal);
   r.coin.finish = pick(c.finish, OPTIONS.finish, r.coin.finish);

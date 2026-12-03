@@ -31,6 +31,7 @@ const COPY = {
     spin: ['Spin', 'Spins as it flies'],
     toss: ['Toss', 'Tumbles end over end'],
     bounce: ['Bounce', 'Overshoots, springs back'],
+    glide: ['Glide', 'Smooth and calm'],
     custom: ['Custom', 'Your own curve'],
   },
   metal: {
@@ -54,6 +55,7 @@ const GLYPHS = {
   spin: '<ellipse cx="7" cy="10" rx="1.4" ry="4.5"/><ellipse cx="15" cy="10" rx="3" ry="4.5"/><circle cx="25.5" cy="10" r="4.5"/>',
   toss: '<path d="M3 16C7 4 15 2 20 9"/><ellipse cx="25.5" cy="11" rx="4.2" ry="2.2"/>',
   bounce: '<path d="M3 10h20c3 0 3-3.5 0-3.5"/><circle cx="17.5" cy="10" r="3.2"/>',
+  glide: '<path d="M3 15C9 15 12 5 20 5"/><circle cx="25" cy="5" r="3.2"/>',
   custom: '<path d="M3 17C10 17 9 3 29 3"/><circle cx="9.5" cy="12" r="1.8"/><circle cx="20" cy="3" r="1.8"/>',
 };
 
@@ -62,11 +64,12 @@ const GLYPHS = {
 const SPEAKER = '<path d="M5 11v6h4l5 4V7l-5 4H5Z" class="s"/>';
 const SOUND_GLYPHS = {
   none: SPEAKER + '<path d="m18 11 5 6m0-6-5 6"/>',
-  chime: '<path d="M14 5.5a1.2 1.2 0 0 1 1.2 1.2v.6a5.2 5.2 0 0 1 4 5.1v4.1l1.6 2.2H7.2l1.6-2.2v-4.1a5.2 5.2 0 0 1 4-5.1v-.6A1.2 1.2 0 0 1 14 5.5Z" class="s"/><path d="M12.2 21.5a1.9 1.9 0 0 0 3.6 0"/>',
-  marimba: '<rect x="5" y="9" width="4" height="12" rx="1" class="s"/><rect x="12" y="7" width="4" height="14" rx="1" class="s"/><rect x="19" y="5" width="4" height="16" rx="1" class="s"/>',
-  glass: '<path d="M9 5h10l-1.2 7.5a3.8 3.8 0 0 1-7.6 0Z" class="s"/><path d="M14 16.3V22M10.5 22h7"/>',
-  coin: '<circle cx="14" cy="14" r="8" class="s"/><circle cx="14" cy="14" r="5.2"/>',
-  pop: '<circle cx="11" cy="16" r="5" class="s"/><circle cx="19.5" cy="9.5" r="3"/>',
+  ding: '<path d="M14 5.5a1.2 1.2 0 0 1 1.2 1.2v.6a5.2 5.2 0 0 1 4 5.1v4.1l1.6 2.2H7.2l1.6-2.2v-4.1a5.2 5.2 0 0 1 4-5.1v-.6A1.2 1.2 0 0 1 14 5.5Z" class="s"/><path d="M12.2 21.5a1.9 1.9 0 0 0 3.6 0"/>',
+  sparkle: '<path d="M12 5.5c.6 4 2 5.4 6 6-4 .6-5.4 2-6 6-.6-4-2-5.4-6-6 4-.6 5.4-2 6-6Z" class="s"/><path d="M20.5 16.5c.3 1.8.9 2.4 2.7 2.7-1.8.3-2.4.9-2.7 2.7-.3-1.8-.9-2.4-2.7-2.7 1.8-.3 2.4-.9 2.7-2.7Z"/>',
+  kalimba: '<path d="M6 21.5h16l-1.5-14h-13Z" class="s"/><path d="M10.5 7.5v7M14 7.5v9M17.5 7.5v7"/>',
+  register: '<rect x="5" y="13" width="18" height="8" rx="1.5" class="s"/><path d="M8 13V7h12v6M11 10h6"/>',
+  coins: '<ellipse cx="14" cy="19" rx="7" ry="2.6" class="s"/><ellipse cx="14" cy="14.5" rx="7" ry="2.6" class="s"/><ellipse cx="14" cy="10" rx="7" ry="2.6" class="s"/>',
+  soft: '<path d="M4 15c2.5 0 2.5-5 5-5s2.5 8 5 8 2.5-8 5-8 2.5 5 5 5"/>',
 };
 
 const RIPPLE_GLYPHS = {
@@ -192,7 +195,7 @@ function radio(name, value, faceHTML, label) {
 
 function buildControls() {
   $('direction').innerHTML = OPTIONS.direction.map((v) => radio('direction', v, `<svg class="ico" viewBox="0 0 20 20" aria-hidden="true">${COPY.direction[v][1]}</svg>${COPY.direction[v][0]}`)).join('');
-  $('style').innerHTML = OPTIONS.style.map((v) => radio('style', v, `<svg class="glyph" viewBox="0 0 32 20" aria-hidden="true">${GLYPHS[v]}</svg><b>${COPY.style[v][0]}</b><span>${COPY.style[v][1]}</span>`)).join('');
+  $('style').innerHTML = OPTIONS.style.map((v) => radio('style', v, `<svg class="glyph" viewBox="0 0 32 20" aria-hidden="true">${GLYPHS[v]}</svg><b>${COPY.style[v][0]}</b><span class="sr">${COPY.style[v][1]}</span>`)).join('');
   $('sound').innerHTML = OPTIONS.sound.map((v) => radio('sound', v, `<svg class="rglyph sglyph" viewBox="0 0 28 28" aria-hidden="true">${SOUND_GLYPHS[v]}</svg>${SOUND_STYLES[v].label}`)).join('');
   $('ripple').innerHTML = OPTIONS.ripple.map((v) => radio('ripple', v, `<svg class="rglyph" viewBox="0 0 28 28" aria-hidden="true">${RIPPLE_GLYPHS[v]}</svg>${RIPPLE_STYLES[v].label}`)).join('');
   $('metal').innerHTML = OPTIONS.metal.map((v) => {
@@ -518,10 +521,10 @@ function tick(now) {
 const INFO = {
   motion: ['Motion', `<p>How the coin travels onto the screen before it turns to show the tick.</p>
     <h4>Direction</h4><p>Where the coin comes from: up from the bottom of the screen, or in from the left.</p>
-    <h4>Animation</h4><p><b>Dash</b> flies straight and fast. <b>Spin</b> turns as it flies. <b>Toss</b> tumbles end over end. <b>Bounce</b> overshoots and springs back. <b>Custom</b> follows your own speed curve: drag the two handles, pick a preset or type the numbers.</p>
+    <h4>Animation</h4><p><b>Dash</b> flies straight and fast. <b>Spin</b> turns as it flies. <b>Toss</b> tumbles end over end. <b>Bounce</b> overshoots and springs back. <b>Glide</b> eases in and out with a half turn, smooth and calm. <b>Custom</b> follows your own speed curve: drag the two handles, pick a preset or type the numbers.</p>
     <h4>Speed</h4><p>Faster or slower overall. The length of the whole animation is shown beside it, and it is the length that is exported.</p>`],
   ripple: ['Ripple', '<p>What spreads out from the coin once it lands. <b>None</b> turns it off; <b>Soft</b>, <b>Echo</b>, <b>Pulse</b> and <b>Halo</b> are different styles. Each change replays, so you can compare them straight away.</p>'],
-  sound: ['Sound', '<p>A short sound timed to the motion. Sound is off by default. <b>Chime</b>, <b>Marimba</b>, <b>Glass</b>, <b>Coin</b> and <b>Pop</b> are five different designs.</p><p>Export sound downloads it as a WAV file that matches the JSON.</p>'],
+  sound: ['Sound', '<p>A short sound timed to the motion. Sound is off by default. <b>Ding</b> is a warm two-note bell. <b>Sparkle</b> is a quick rising run of glassy notes. <b>Kalimba</b> is two soft plucked notes. <b>Register</b> is a coin clink and a bright bell, like a till. <b>Coins</b> is a little cascade of coins. <b>Soft</b> is a gentle chord with almost no attack.</p><p>Export sound downloads it as a WAV file that matches the JSON.</p>'],
   coin: ['Coin', `<h4>Metal</h4><p>Gold, silver or bronze.</p><h4>Finish</h4><p>How the surface catches light: polished, brushed, matte or worn.</p>
     <h4>Symbol</h4><p>The currency symbol on the face, or your own initials (up to three characters).</p><h4>Design</h4><p>The pattern around the symbol: classic, minimal, guilloche or sunburst.</p>`],
 };

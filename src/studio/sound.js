@@ -11,16 +11,24 @@
 import { frameAt, durationOf, T, TIME } from './motion.js';
 import { mulberry32 } from '../core/rand.js';
 
-// Five sound designs with genuinely different character. Each names which
-// instrument plays on the coin's arrival, on any later bounce, and on "done"
-// (the tick landing). All share a little soft room reverb.
+// Six sound designs, each short, warm and rising: the qualities that make a
+// payment cue feel like good news rather than an alert. Each names what plays
+// on the coin's arrival, on any later bounce ("tap") and on "done" (the tick
+// landing). All are synthesised here; none copies a real product's sound.
 export const SOUND_STYLES = {
   none: { label: 'None' },
-  chime: { label: 'Chime', arrive: ['bell', 1568, 0.07], tap: null, done: ['chime', 0.3], whoosh: 0, reverb: 0.22 },
-  marimba: { label: 'Marimba', arrive: ['marimba', 523.25, 0.18], tap: ['marimba', 523.25, 0.08], done: ['arpeggio', 0.34], whoosh: 0, reverb: 0.16 },
-  glass: { label: 'Glass', arrive: ['glass', 2093, 0.05], tap: ['glass', 2093, 0.03], done: ['glassTing', 0.3], whoosh: 0, reverb: 0.3 },
-  coin: { label: 'Coin', arrive: ['clink', 1400, 0.42], tap: ['clink', 1400, 0.16], done: ['ting', 0.24], whoosh: 0.2, reverb: 0.12 },
-  pop: { label: 'Pop', arrive: ['pop', 700, 0.3], tap: ['pop', 900, 0.12], done: ['doublePop', 0.32], whoosh: 0, reverb: 0.1 },
+  // a warm two-note bell, rising a major third (G5 → B5)
+  ding: { label: 'Ding', arrive: ['note', 'pluck', 1046.5, 0.05], tap: ['note', 'pluck', 1046.5, 0.03], done: ['seq', 'bell', [[783.99, 0, 1], [987.77, 0.13, 0.95]], 0.3], whoosh: 0, reverb: 0.2 },
+  // a quick rising run of glassy notes (C6 E6 G6 C7) with a high shimmer
+  sparkle: { label: 'Sparkle', arrive: ['note', 'glass', 2093, 0.04], tap: ['note', 'glass', 2093, 0.025], done: ['seq', 'glass', [[1046.5, 0, 0.7], [1318.51, 0.05, 0.75], [1567.98, 0.1, 0.8], [2093, 0.15, 1], [4186, 0.17, 0.12]], 0.2], whoosh: 0, reverb: 0.32 },
+  // two soft plucked notes a fifth apart (G5 → D6), like a kalimba
+  kalimba: { label: 'Kalimba', arrive: ['note', 'kalimba', 523.25, 0.2], tap: ['note', 'kalimba', 523.25, 0.1], done: ['seq', 'kalimba', [[783.99, 0, 1], [1174.66, 0.11, 0.9]], 0.34], whoosh: 0, reverb: 0.18 },
+  // a coin clink on arrival, then a click and a bright bell, like a till
+  register: { label: 'Register', arrive: ['clink', 1400, 0.4], tap: ['clink', 1400, 0.16], done: ['till', 0.3], whoosh: 0.18, reverb: 0.12, metal: true },
+  // a little cascade of coins landing on each other
+  coins: { label: 'Coins', arrive: ['clink', 1700, 0.3], tap: ['clink', 1700, 0.12], done: ['cascade', 0.26], whoosh: 0.12, reverb: 0.14, metal: true },
+  // a gentle major-third chord (A5 + C#6) with a slow, soft start
+  soft: { label: 'Soft', arrive: ['pop', 520, 0.16], tap: ['pop', 620, 0.08], done: ['seq', 'pad', [[880, 0, 1], [1108.73, 0, 0.8], [440, 0, 0.35]], 0.2], whoosh: 0, reverb: 0.26 },
 };
 
 // Coin pitch follows the metal: bronze lower, silver brighter.
@@ -65,7 +73,7 @@ export function soundEvents(recipe, { reducedMotion = false } = {}) {
 export function scheduleSound(ctx, destination, recipe, startAt, { reducedMotion = false } = {}) {
   const style = SOUND_STYLES[recipe.motion.sound] || SOUND_STYLES.none;
   if (!style.done) return [];
-  const pitch = recipe.motion.sound === 'coin' ? METAL_PITCH[recipe.coin.metal] || 1 : 1;
+  const pitch = style.metal ? METAL_PITCH[recipe.coin.metal] || 1 : 1;
   const nodes = [];
   const rng = mulberry32((recipe.seed || 1) + 7);
 
@@ -89,15 +97,24 @@ export function scheduleSound(ctx, destination, recipe, startAt, { reducedMotion
 
   const play = (spec, t0, gainScale = 1) => {
     if (!spec) return;
-    const [kind, a, b] = spec;
-    if (kind === 'bell' || kind === 'glass' || kind === 'marimba') tone(ctx, bus, t0, kind, a * pitch, b * gainScale, nodes);
-    if (kind === 'clink') metalHit(ctx, bus, t0, a * pitch, b * gainScale, nodes);
-    if (kind === 'pop') pop(ctx, bus, t0, a, b * gainScale, nodes);
-    if (kind === 'chime') { tone(ctx, bus, t0, 'bell', 1318.5, a, nodes); tone(ctx, bus, t0 + 0.12, 'bell', 1975.5, a * 0.9, nodes); }
-    if (kind === 'arpeggio') [[523.25, 0], [659.25, 0.085], [783.99, 0.17]].forEach(([f, dt], i) => tone(ctx, bus, t0 + dt, 'marimba', f, a * (i === 2 ? 1 : 0.8), nodes));
-    if (kind === 'glassTing') { tone(ctx, bus, t0, 'glass', 1567.98, a, nodes); tone(ctx, bus, t0 + 0.02, 'glass', 3135.96, a * 0.25, nodes); }
-    if (kind === 'ting') metalHit(ctx, bus, t0, 2900 * pitch, a, nodes, true);
-    if (kind === 'doublePop') { pop(ctx, bus, t0, 650, a, nodes); pop(ctx, bus, t0 + 0.09, 980, a * 0.85, nodes); }
+    const [kind] = spec;
+    if (kind === 'note') { const [, voice, f, level] = spec; tone(ctx, bus, t0, voice, f, level * gainScale, nodes); }
+    if (kind === 'seq') { const [, voice, notes, level] = spec; for (const [f, dt, amp] of notes) tone(ctx, bus, t0 + dt, voice, f, level * amp * gainScale, nodes); }
+    if (kind === 'clink') metalHit(ctx, bus, t0, spec[1] * pitch, spec[2] * gainScale, nodes);
+    if (kind === 'pop') pop(ctx, bus, t0, spec[1], spec[2] * gainScale, nodes);
+    if (kind === 'till') {
+      click(ctx, bus, t0, spec[1] * 0.5, rng, nodes);
+      tone(ctx, bus, t0 + 0.004, 'bell', 2093 * pitch, spec[1], nodes);
+      metalHit(ctx, bus, t0 + 0.004, 2093 * pitch, spec[1] * 0.35, nodes, true);
+    }
+    if (kind === 'cascade') {
+      // four coins, each a little higher and quieter, slightly uneven like real ones
+      let dt = 0;
+      for (let i = 0; i < 4; i++) {
+        metalHit(ctx, bus, t0 + dt, (2300 + 380 * i + 120 * rng()) * pitch, spec[1] * (1 - i * 0.18), nodes, i > 1);
+        dt += 0.055 + 0.02 * rng();
+      }
+    }
   };
 
   for (const ev of soundEvents(recipe, { reducedMotion })) {
@@ -127,14 +144,19 @@ function roomImpulse(ctx, rng) {
 // Pitched instruments built from a few sine partials:
 //  bell    — pure tone with a soft octave, medium decay (the classic ding)
 //  glass   — very pure, two slightly detuned sines that shimmer, long tail
-//  marimba — warm fundamental, quick 4th partial (the wooden "tok"), short
+//  kalimba — round fundamental, a faint inharmonic tine partial, short
+//  pluck   — a short, dry note for arrivals
+//  pad     — slow-starting and soft, for the gentle chord
 function tone(ctx, out, t0, kind, f, level, nodes) {
+  // [ratio, amplitude, decay] per partial
   const voices = {
-    bell: [[1, 1, 0.9], [2, 0.18, 0.4], [3.01, 0.05, 0.2]],
-    glass: [[1, 0.6, 1.6], [1.0035, 0.6, 1.6], [2.0, 0.08, 0.6]],
-    marimba: [[1, 1, 0.45], [3.93, 0.28, 0.06], [9.8, 0.06, 0.02]],
+    bell: [[1, 1, 0.55], [2, 0.22, 0.32], [3.01, 0.07, 0.16], [4.2, 0.03, 0.08]],
+    glass: [[1, 0.6, 0.5], [1.0035, 0.6, 0.5], [2.0, 0.08, 0.25]],
+    kalimba: [[1, 1, 0.3], [2.0, 0.1, 0.1], [5.9, 0.12, 0.025]],
+    pluck: [[1, 1, 0.12], [2, 0.3, 0.05]],
+    pad: [[1, 1, 0.5], [2, 0.08, 0.3]],
   }[kind];
-  const attack = kind === 'marimba' ? 0.003 : kind === 'glass' ? 0.006 : 0.008;
+  const attack = { kalimba: 0.002, pluck: 0.002, glass: 0.004, bell: 0.005, pad: 0.012 }[kind];
   for (const [ratio, amp, decay] of voices) {
     const o = ctx.createOscillator();
     o.type = 'sine';
@@ -210,12 +232,31 @@ function whoosh(ctx, out, recipe, ev, startAt, level, rng, nodes) {
   nodes.push(src, bp, g);
 }
 
+// A short, dry mechanical click (the till's drawer): high-passed noise.
+function click(ctx, out, t0, level, rng, nodes) {
+  const len = Math.ceil(0.018 * ctx.sampleRate);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (rng() * 2 - 1) * Math.exp(-i / (len / 5));
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 2500;
+  const g = ctx.createGain();
+  g.gain.value = level;
+  src.connect(hp).connect(g).connect(out);
+  src.start(t0);
+  nodes.push(src, hp, g);
+}
+
 // Inharmonic partials with fast, staggered decays: reads as struck metal.
 function metalHit(ctx, out, t0, f0, level, nodes, light = false) {
   const partials = light
     ? [[1, 1, 0.28], [2.41, 0.35, 0.12]]
     : [[1, 1, 0.38], [2.76, 0.55, 0.2], [5.4, 0.3, 0.1], [8.93, 0.14, 0.05]];
   for (const [ratio, amp, decay] of partials) {
+    if (f0 * ratio > 16000) continue; // above hearing for most people, and near Nyquist
     const o = ctx.createOscillator();
     o.type = 'sine';
     o.frequency.value = f0 * ratio;

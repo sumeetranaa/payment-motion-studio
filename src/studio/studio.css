@@ -315,3 +315,11 @@ body { background:
   .tl-track input { top: 12px; }
   .tl-marks span { top: 28px; }
 }
+
+/* Animation tiles: six equal tiles, glyph above the name */
+.cards { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cards .opt:last-child:nth-child(odd) { grid-column: auto; }
+.cards .face { justify-items: center; align-content: center; gap: 6px; padding: 12px 4px 10px; text-align: center; }
+.cards .glyph { position: static; width: 32px; height: 20px; }
+.cards .face b { font-size: 13.5px; }
+.sounds { grid-template-columns: repeat(4, 1fr); }

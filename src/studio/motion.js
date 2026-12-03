@@ -110,6 +110,8 @@ const STYLES = {
   spin: { travel: 0.5, overshoot: 0.05, spinY: 4, tumbleX: 0, lift: 0, steady: true },
   toss: { travel: 0.56, overshoot: 0.05, spinY: 0, tumbleX: 2, lift: 1.6 },
   bounce: { travel: 0.36, overshoot: 0.45, spinY: 0, tumbleX: 0, lift: 0 },
+  // glide — eases in and out with a half turn and a gentle rise: the calm one
+  glide: { travel: 0.6, overshoot: 0, spinY: 0.5, tumbleX: 0, lift: 0.45, smooth: true },
   // custom — the travel follows the person's own bezier curve
   custom: { travel: 0.5, overshoot: 0, spinY: 0, tumbleX: 0, lift: 0, custom: true },
 };
@@ -144,7 +146,7 @@ export function frameAt(recipe, t, { reducedMotion = false } = {}) {
   // 2. Launch with thrust, 3. hard stop with a damped overshoot past centre.
   const tEnd = T.launch + st.travel;
   const lp = seg(b, T.launch, tEnd);
-  const curve = st.custom ? cubicBezier(...(recipe.motion.curve || DEFAULT_CURVE)) : null;
+  const curve = st.custom ? cubicBezier(...(recipe.motion.curve || DEFAULT_CURVE)) : st.smooth ? easeInOutCubic : null;
   const p = curve ? curve(lp) : thrust(lp);
   const over = wobble(b - tEnd + 0.04, st.overshoot, 15, 9);
   const k = p + over;

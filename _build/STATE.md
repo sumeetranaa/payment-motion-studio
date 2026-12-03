@@ -17,3 +17,10 @@
 - Sumeet picked theme 5 (Glow) from `_build/themes/`. Applied as one block at the end of studio.css: warm light behind frosted-glass header, cards and timeline; Manrope UI font (added to build + LICENSES); gold gradient only on the mark, speed fill and timeline fill.
 - Panel: four numbered cards (1 Motion: Direction, Animation incl. Custom + curve editor, Speed; 2 Ripple; 3 Sound; 4 Coin: Metal, Finish, Symbol, Design), each with a one-line description and one info icon (#info pop-up beside the panel).
 - No summary chips, no separate Replay. The Play button became a timeline bar under the phone: play / pause / replay in one button (#play, data-mode), a scrubber (#scrub) with Launch / Stop / Tick / Ripple marks, and the time. Play from the start keeps sound; resuming mid-way is silent.
+
+## Pass g2-01 (all gates pass: G1–G9, G11, SOUND)
+- Panel order is now 1 Motion, 2 Coin, 3 Sound, 4 Ripple (Sumeet's hierarchy).
+- Animation: six equal tiles in a 3×2 grid, glyph above the name, no descriptions (kept for screen readers). New style Glide: eased in and out, half turn, gentle rise. Custom is the sixth tile.
+- Sound rewritten: None, Ding (G5→B5 bell), Sparkle (C6–E6–G6–C7 glass run), Kalimba (G5→D6 plucks), Register (clink, click and bright bell), Coins (four-coin cascade), Soft (A5+C#6 pad). All synthesised; none copies a real product. Old saved names map to the nearest new one.
+- Gate: SOUND now lists any misaligned hit; metal partials above 16 kHz are skipped (they tripped a Web Audio range warning in G1).
+- Not verified: how the new sounds sound on real speakers.
