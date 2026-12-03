@@ -9,6 +9,7 @@ const fonts = {
   'inter-tight-latin-ext.woff2': '@fontsource-variable/inter-tight/files/inter-tight-latin-ext-wght-normal.woff2',
   'fraunces-latin.woff2': '@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2',
   'fraunces-latin-ext.woff2': '@fontsource-variable/fraunces/files/fraunces-latin-ext-wght-normal.woff2',
+  'manrope-wght.woff2': '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2',
 };
 rmSync('docs/assets', { recursive: true, force: true });
 mkdirSync('docs/assets/fonts', { recursive: true });

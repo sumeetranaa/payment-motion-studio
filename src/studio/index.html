@@ -11,8 +11,8 @@
 <body>
 <header class="top">
   <div class="title">
-    <h1>Payment Motion Studio</h1>
-    <p>Set up the controls as you like. Once your animation feels right, export the JSON and use it in your codebase.</p>
+    <h1><span class="mark" aria-hidden="true"></span>Payment Motion Studio</h1>
+    <p>Design the moment money moves, then export it for your codebase.</p>
   </div>
   <div class="exports">
   <button type="button" class="btn" id="export-sound"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3l4 3.25V4.75L6.5 8h-3Z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5"/></svg>Export sound</button>
@@ -35,11 +35,16 @@
         </div>
       </div>
     </div>
-    <button type="button" class="play" id="play"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none"/></svg><span id="play-label">Play</span></button>
+    <div class="timeline" id="timeline">
+      <button type="button" class="play" id="play" aria-pressed="false"><svg class="ico i-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none"/></svg><svg class="ico i-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="4.5" width="3" height="11" rx="1" fill="currentColor" stroke="none"/><rect x="11.5" y="4.5" width="3" height="11" rx="1" fill="currentColor" stroke="none"/></svg><svg class="ico i-replay" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4"/><path d="M5.5 3v3.5H9"/></svg><span class="sr" id="play-label">Play</span></button>
+      <div class="tl-track"><input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Animation time"><div class="tl-marks" id="tl-marks" aria-hidden="true"></div></div>
+      <output id="tl-time" for="scrub">0.0 / 3.0 s</output>
+    </div>
     <p class="rm-note" id="rm-note" hidden>Reduced motion is on, so this shows a calm version. <button type="button" class="link" id="rm-toggle">Show full motion</button></p>
   </section>
 
   <aside class="panel" aria-label="Controls">
+    <section class="card" aria-labelledby="c-motion"><header class="card-head"><span class="num" aria-hidden="true">1</span><div class="titles"><h2 id="c-motion">Motion</h2><p>How the coin travels onto the screen.</p></div><button type="button" class="info" data-info="motion" aria-label="About Motion" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg></button></header>
     <fieldset class="group">
       <legend>Direction</legend>
       <div class="seg" id="direction"></div>
@@ -70,14 +75,20 @@
         <output id="speed-out" for="speed">1.00×</output>
       </div>
     </div>
+    </section>
+    <section class="card" aria-labelledby="c-ripple"><header class="card-head"><span class="num" aria-hidden="true">2</span><div class="titles"><h2 id="c-ripple">Ripple</h2><p>What spreads out when the coin lands.</p></div><button type="button" class="info" data-info="ripple" aria-label="About Ripple" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg></button></header>
     <fieldset class="group">
-      <legend>Ripple</legend>
+      <legend class="sr">Ripple</legend>
       <div class="ripples" id="ripple"></div>
     </fieldset>
+    </section>
+    <section class="card" aria-labelledby="c-sound"><header class="card-head"><span class="num" aria-hidden="true">3</span><div class="titles"><h2 id="c-sound">Sound</h2><p>A short cue, in time with the motion.</p></div><button type="button" class="info" data-info="sound" aria-label="About Sound" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg></button></header>
     <fieldset class="group">
-      <legend>Sound</legend>
+      <legend class="sr">Sound</legend>
       <div class="ripples sounds" id="sound"></div>
     </fieldset>
+    </section>
+    <section class="card" aria-labelledby="c-coin"><header class="card-head"><span class="num" aria-hidden="true">4</span><div class="titles"><h2 id="c-coin">Coin</h2><p>Metal, finish, symbol and design.</p></div><button type="button" class="info" data-info="coin" aria-label="About Coin" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4"/><circle cx="8" cy="4.9" r=".55" class="dot"/></svg></button></header>
     <fieldset class="group">
       <legend>Metal</legend>
       <div class="metals" id="metal"></div>
@@ -96,8 +107,10 @@
       <legend>Design</legend>
       <div class="designs" id="design"></div>
     </fieldset>
+    </section>
   </aside>
 </main>
+<div class="info-pop" id="info" role="dialog" aria-label="About this section" tabindex="-1" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="assets/studio.js"></script>
 </body>

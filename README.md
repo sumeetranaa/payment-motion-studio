@@ -2,7 +2,7 @@
 
 **Open it:** https://sumeetranaa.github.io/payment-motion-studio/
 
-Design the moment after someone pays. A 3D coin launches up the screen (or in from the left), stops in the middle and flips to show a tick, with a choice of ripple in the coin's metal colour. Adjust it, press Play, and export it as a Lottie JSON animation.
+Design the moment after someone pays. A 3D coin launches up the screen (or in from the left), stops in the middle and flips to show a tick, with a choice of ripple in the coin's metal colour. Adjust it, play or scrub it on the timeline under the phone, and export it as a Lottie JSON animation.
 
 ![Payment Motion Studio](media/studio.png)
 

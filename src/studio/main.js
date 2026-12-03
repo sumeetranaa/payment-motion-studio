@@ -216,6 +216,7 @@ function buildControls() {
   // Speed: update the number live, replay when the thumb is released.
   $('speed').addEventListener('input', (e) => { recipe.motion.speed = Number(e.target.value); syncControls(); });
   $('speed').addEventListener('change', () => play());
+  $('speed').addEventListener('input', () => $('speed').style.setProperty('--p', `${(((+$('speed').value - 0.5) / 1.5) * 100).toFixed(1)}%`));
   let typing;
   $('initials').addEventListener('input', (e) => {
     const s = cleanSymbol(e.target.value);
@@ -243,6 +244,7 @@ function syncControls() {
   else if (document.activeElement !== $('initials')) $('initials').value = '';
   $('speed').value = recipe.motion.speed;
   $('speed-out').textContent = `${recipe.motion.speed.toFixed(2)}× · ${durationOf(recipe).toFixed(1)} s`;
+  $('speed').style.setProperty('--p', `${(((+$('speed').value - 0.5) / 1.5) * 100).toFixed(1)}%`);
 }
 
 // Every change replays the animation so you see it straight away.
@@ -386,7 +388,7 @@ function layoutPhone() {
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const header = document.querySelector('.top').offsetHeight;
-  const extra = 44 + 22 + 6 + ($('rm-note').hidden ? 0 : 36); // Play button + gap + breathing room
+  const extra = 56 + 18 + 6 + ($('rm-note').hidden ? 0 : 36); // timeline bar + gap + breathing room
   const availH = narrow ? window.innerHeight * 0.48 : window.innerHeight - header - padY - extra;
   const availW = stageEl.clientWidth - padX;
   const s = Math.max(0.3, Math.min(1.1, availH / 844, availW / 390));
@@ -462,6 +464,41 @@ function render() {
   if (stage) stage.draw(f);
   drawTrail(t, f);
   drawRipple(trailCtx, f.ui.ripple, recipe.coin.metal);
+  syncTimeline(t, d);
+}
+
+// ------------------------------------------------------------------ timeline
+// The bar under the phone: play, pause, replay and scrub. Any time gives the
+// same frame (frameAt), so scrubbing simply renders that moment.
+const TL_MARKS = [['launch', 'Launch'], ['stop', 'Stop'], ['flip', 'Tick'], ['ripple', 'Ripple']];
+function buildTimeline() {
+  const total = durationOf({ motion: { speed: 1 } }) / TIME; // base units of the whole animation
+  $('tl-marks').innerHTML = TL_MARKS.map(([id, label]) => {
+    const b = BEATS.find((x) => x.id === id);
+    return `<span style="left:${((b.at / total) * 100).toFixed(2)}%"><i></i>${label}</span>`;
+  }).join('');
+}
+function syncTimeline(t, d) {
+  const p = d > 0 ? Math.max(0, Math.min(1, t / d)) : 0;
+  if (document.activeElement !== $('scrub') || state.playing) $('scrub').value = Math.round(p * 1000);
+  $('scrub').style.setProperty('--p', `${(p * 100).toFixed(2)}%`);
+  $('tl-time').textContent = `${Math.max(0, t).toFixed(1)} / ${d.toFixed(1)} s`;
+  const mode = state.playing ? 'pause' : p >= 0.999 ? 'replay' : 'play';
+  $('play').dataset.mode = mode;
+  $('play-label').textContent = { pause: 'Pause', replay: 'Replay', play: 'Play' }[mode];
+}
+function pause() {
+  cancelAnimationFrame(state.raf);
+  stopSound();
+  stop();
+  render();
+}
+function resume() {
+  cancelAnimationFrame(state.raf);
+  state.last = 0;
+  state.playing = true;
+  $('play').setAttribute('aria-pressed', 'true');
+  state.raf = requestAnimationFrame(tick);
 }
 
 // Render only while playing: nothing runs (and no battery is used) at rest.
@@ -475,6 +512,48 @@ function tick(now) {
   render();
   if (state.t < d) state.raf = requestAnimationFrame(tick);
   else stop();
+}
+
+// ------------------------------------------------------------------ section notes
+const INFO = {
+  motion: ['Motion', `<p>How the coin travels onto the screen before it turns to show the tick.</p>
+    <h4>Direction</h4><p>Where the coin comes from: up from the bottom of the screen, or in from the left.</p>
+    <h4>Animation</h4><p><b>Dash</b> flies straight and fast. <b>Spin</b> turns as it flies. <b>Toss</b> tumbles end over end. <b>Bounce</b> overshoots and springs back. <b>Custom</b> follows your own speed curve: drag the two handles, pick a preset or type the numbers.</p>
+    <h4>Speed</h4><p>Faster or slower overall. The length of the whole animation is shown beside it, and it is the length that is exported.</p>`],
+  ripple: ['Ripple', '<p>What spreads out from the coin once it lands. <b>None</b> turns it off; <b>Soft</b>, <b>Echo</b>, <b>Pulse</b> and <b>Halo</b> are different styles. Each change replays, so you can compare them straight away.</p>'],
+  sound: ['Sound', '<p>A short sound timed to the motion. Sound is off by default. <b>Chime</b>, <b>Marimba</b>, <b>Glass</b>, <b>Coin</b> and <b>Pop</b> are five different designs.</p><p>Export sound downloads it as a WAV file that matches the JSON.</p>'],
+  coin: ['Coin', `<h4>Metal</h4><p>Gold, silver or bronze.</p><h4>Finish</h4><p>How the surface catches light: polished, brushed, matte or worn.</p>
+    <h4>Symbol</h4><p>The currency symbol on the face, or your own initials (up to three characters).</p><h4>Design</h4><p>The pattern around the symbol: classic, minimal, guilloche or sunburst.</p>`],
+};
+let openInfo = null, infoReturn = null;
+function showInfo(btn) {
+  const key = btn.dataset.info;
+  if (openInfo === key) return closeInfo();
+  closeInfo(false);
+  openInfo = key; infoReturn = btn; btn.setAttribute('aria-expanded', 'true');
+  const [title, body] = INFO[key];
+  $('info').innerHTML = `<div class="info-head"><h3>${title}</h3><button type="button" id="info-close" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 2.5 5 5m0-5-5 5"/></svg></button></div>${body}`;
+  $('info').hidden = false;
+  placeInfo();
+  $('info').focus({ preventScroll: true });
+}
+function placeInfo() {
+  const pop = $('info'), btn = infoReturn;
+  if (!btn) return;
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const narrow = innerWidth <= 900;
+  const panelLeft = document.querySelector('.panel').getBoundingClientRect().left;
+  const left = narrow ? Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) : Math.max(12, panelLeft - w - 8);
+  let top = narrow ? (r.bottom + 8 + h > innerHeight - 12 ? r.top - h - 8 : r.bottom + 8) : r.top - 8;
+  top = Math.max(12, Math.min(top, innerHeight - h - 12));
+  pop.style.left = `${left}px`; pop.style.top = `${top}px`;
+}
+function closeInfo(restore = true) {
+  if (!openInfo) return;
+  $('info').hidden = true;
+  infoReturn?.setAttribute('aria-expanded', 'false');
+  if (restore) infoReturn?.focus();
+  openInfo = null; infoReturn = null;
 }
 
 // ------------------------------------------------------------------ audio
@@ -516,15 +595,14 @@ async function play() {
   }
   state.last = 0;
   state.playing = true;
-  $('play-label').textContent = 'Playing';
   $('play').setAttribute('aria-pressed', 'true');
   state.raf = requestAnimationFrame(tick);
 }
 
 function stop() {
   state.playing = false;
-  $('play-label').textContent = 'Play';
   $('play').setAttribute('aria-pressed', 'false');
+  syncTimeline(Math.min(state.t, durationOf(recipe)), durationOf(recipe));
 }
 
 // While idle (never during playback), pre-build the coin faces the person is
@@ -696,7 +774,27 @@ async function main() {
   layoutPhone();
   window.addEventListener('resize', layoutPhone);
 
-  $('play').addEventListener('click', play);
+  buildTimeline();
+  $('play').addEventListener('click', () => {
+    const d = durationOf(recipe);
+    if (state.playing) pause();
+    else if (state.t >= d - 0.001 || state.t <= 0) play(); // from the start, with sound
+    else resume(); // carry on from where it was paused or scrubbed (no sound mid-way)
+  });
+  $('scrub').addEventListener('input', () => {
+    if (state.playing) { cancelAnimationFrame(state.raf); stopSound(); stop(); }
+    state.t = (+$('scrub').value / 1000) * durationOf(recipe);
+    render();
+  });
+  // section notes
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.info');
+    if (b) { showInfo(b); return; }
+    if (e.target.closest('#info-close')) { closeInfo(); return; }
+    if (!e.target.closest('#info')) closeInfo(false);
+  });
+  $('info').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfo(); });
+  document.querySelector('.panel').addEventListener('scroll', () => { if (openInfo) placeInfo(); }, { passive: true });
   $('theme').addEventListener('click', () => {
     const dark = !$('screen').classList.contains('dark');
     $('screen').classList.toggle('dark', dark);

@@ -10,6 +10,7 @@ No images, HDRIs, sound samples or icon sets are downloaded.
 | [esbuild](https://github.com/evanw/esbuild) | build tool only (not shipped) | MIT |
 | Inter Tight (via @fontsource) | interface typeface, self-hosted in `docs/assets/fonts` | SIL Open Font License 1.1 |
 | Fraunces (via @fontsource) | lettering on the coin, self-hosted | SIL Open Font License 1.1 |
+| Manrope (via @fontsource) | interface typeface, self-hosted | SIL Open Font License 1.1 |
 | [axe-core](https://github.com/dequelabs/axe-core) | accessibility checks in the test scripts only (not shipped) | MPL 2.0 |
 | [Playwright](https://github.com/microsoft/playwright) | screenshots and gate checks only (not shipped) | Apache 2.0 |
 | [pngjs](https://github.com/pngjs/pngjs) | pixel comparison in the test scripts only (not shipped) | MIT |

@@ -12,3 +12,8 @@
 - Lottie not yet tested in LottieFiles' web preview, lottie-ios or lottie-android.
 - Speed trail is not included in the Lottie (coin + ripple only, as asked: "only coin").
 - Export takes ~20 s in headless software rendering; expected a few seconds on a real GPU (unmeasured).
+
+## Glow redesign (pass g1-01, all gates pass)
+- Sumeet picked theme 5 (Glow) from `_build/themes/`. Applied as one block at the end of studio.css: warm light behind frosted-glass header, cards and timeline; Manrope UI font (added to build + LICENSES); gold gradient only on the mark, speed fill and timeline fill.
+- Panel: four numbered cards (1 Motion: Direction, Animation incl. Custom + curve editor, Speed; 2 Ripple; 3 Sound; 4 Coin: Metal, Finish, Symbol, Design), each with a one-line description and one info icon (#info pop-up beside the panel).
+- No summary chips, no separate Replay. The Play button became a timeline bar under the phone: play / pause / replay in one button (#play, data-mode), a scrubber (#scrub) with Launch / Stop / Tick / Ripple marks, and the time. Play from the start keeps sound; resuming mid-way is silent.
