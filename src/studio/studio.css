@@ -13,10 +13,8 @@ html.intro-active body > :not(.app-intro):not(script) { visibility:hidden; }
 .intro-skip { position:absolute; right:28px; bottom:max(24px,env(safe-area-inset-bottom)); padding:12px 4px; border:0; background:transparent; font-size:13px; font-weight:650; color:var(--ink-2); }
 .intro-skip span { margin-left:8px; }
 .intro-playing .intro-art, .intro-playing .intro-content h2, .intro-playing .intro-content p { opacity:1; }
-.intro-playing:not(.intro-calm) .intro-art { animation:intro-coin-arrive 1.55s cubic-bezier(.16,.8,.25,1) both; }
 .intro-playing:not(.intro-calm) .intro-content h2, .intro-playing:not(.intro-calm) .intro-content p { animation:intro-copy .55s ease-out .7s both; }
 html.intro-leaving .app-intro { opacity:0; transform:translateY(-14px); pointer-events:none; transition:opacity .4s ease,transform .4s ease; }
-@keyframes intro-coin-arrive { 0%{transform:translateY(calc(50svh + 220px));opacity:0}12%{opacity:1}70%{transform:translateY(-12px)}88%{transform:translateY(3px)}100%{transform:translateY(0);opacity:1} }
 @keyframes intro-copy { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
 @media(max-height:540px){.intro-content{margin-top:0}.intro-art{width:180px;height:180px;margin-bottom:0}.intro-content p{margin-top:10px}.intro-skip{bottom:10px;right:16px}}
 @media(prefers-reduced-motion:reduce){.app-intro,.app-intro *{animation:none!important;transition:none!important}}
@@ -248,6 +246,8 @@ body { --product-background:
 .top { background: rgba(255,255,255,.45); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,.8); height: 66px; }
 .top h1 { display: inline-flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 750; letter-spacing: -.02em; }
 .top h1 .mark { width: 24px; height: 24px; border-radius: 50%; background: conic-gradient(from 200deg, #FFE7A3, #D4A53C, #8E6A1E, #E8C46A, #FFE7A3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 4px 10px -4px rgba(180,130,40,.7); }
+.top h1 .coin-mark { width:28px; height:28px; background:none; box-shadow:none; flex:none; }
+.coin-mark canvas, .coin-mark img { display:block; width:100%; height:100%; object-fit:contain; }
 .title { align-items: center; }
 .btn { background: var(--glass-2); border-color: var(--glass-line); box-shadow: 0 1px 2px rgba(120,80,30,.06); font-weight: 650; }
 .btn:hover { background: #fff; }

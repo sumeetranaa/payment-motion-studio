@@ -776,6 +776,21 @@ async function main() {
   }
   $('rm-note').hidden = !motionPref.reduced;
   layoutPhone();
+  // The header mark is a still of this very coin, lit by the same scene.
+  if (stage) {
+    const f = frameAt(recipe, 1.05);
+    stage.draw(f);
+    const canvas = $('brand-coin'), ctx = canvas.getContext('2d');
+    if (ctx) {
+      const [cx, cy] = stage.project(...f.pos);
+      const [edge] = stage.project(f.pos[0] + f.scale * 1.3, f.pos[1], f.pos[2]);
+      const radius = Math.abs(edge - cx), ratio = $('gl').width / screenPx.w;
+      ctx.drawImage($('gl'), (cx - radius) * ratio, (cy - radius) * ratio, radius * 2 * ratio, radius * 2 * ratio, 0, 0, canvas.width, canvas.height);
+      canvas.hidden = false;
+      canvas.previousElementSibling.hidden = true;
+    }
+    render();
+  }
   window.addEventListener('resize', layoutPhone);
 
   buildTimeline();
@@ -822,7 +837,11 @@ async function main() {
     layoutPhone();
   });
 
-  await showIntroduction({ stage, sourceCanvas: $('gl'), restore: layoutPhone, reduced: motionPref.reduced });
+  await showIntroduction({
+    stage, sourceCanvas: $('gl'), trailCanvas: $('trail'), duration: durationOf(recipe),
+    renderFrame: (t) => { state.t = t; render(); },
+    restore: () => { state.t = 0; layoutPhone(); }, reduced: motionPref.reduced,
+  });
   const still = new URLSearchParams(location.search).has('still'); // capture mode
   if (still) { state.t = durationOf(recipe); render(); }
   else { play(); scheduleWarm(); }

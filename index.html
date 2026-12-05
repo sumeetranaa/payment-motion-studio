@@ -7,7 +7,7 @@
 <meta name="description" content="Design the coin animation that plays after someone pays, and export it as JSON.">
 <link rel="icon" type="image/png" sizes="64x64" href="docs/assets/favicon.png">
 <link rel="apple-touch-icon" href="docs/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="docs/assets/studio.css?v=d722e64601">
+<link rel="stylesheet" href="docs/assets/studio.css?v=2cbe114ba3">
 <link rel="preload" href="docs/assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('intro-active');setTimeout(() => document.documentElement.classList.remove('intro-active'), 10000);</script>
 </head>
@@ -16,14 +16,14 @@
   <div class="intro-content">
     <div class="intro-art" aria-hidden="true"><canvas id="intro-coin" width="520" height="520"></canvas><span class="intro-flat" id="intro-flat">₹</span></div>
     <h2>Payment Motion Studio</h2>
-    <p>Design your payment animation.<br>Export it straight to your device.</p>
+    <p>Design your payment animation.<br>Export it straight to your codebase.</p>
   </div>
   <button type="button" class="intro-skip" id="intro-skip">Open studio <span aria-hidden="true">↗</span></button>
 </section>
 <header class="top">
   <div class="title">
-    <h1><span class="mark" aria-hidden="true"></span>Payment Motion Studio</h1>
-    <p>Design the moment money moves, then export it for your codebase.</p>
+    <h1><span class="mark coin-mark" aria-hidden="true"><img src="docs/assets/favicon.png" alt=""><canvas id="brand-coin" width="112" height="112" hidden></canvas></span>Payment Motion Studio</h1>
+    <p>Design your payment animation. Export it straight to your codebase.</p>
   </div>
   <div class="exports">
   <button type="button" class="btn" id="export-sound"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 8v4h3l4 3.25V4.75L6.5 8h-3Z"/><path d="M13.5 7.5a3.5 3.5 0 0 1 0 5"/></svg>Export sound</button>
@@ -137,6 +137,6 @@
 </script>
 <div class="info-pop" id="info" role="dialog" aria-label="About this section" tabindex="-1" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="docs/assets/studio.js?v=d722e64601"></script>
+<script type="module" src="docs/assets/studio.js?v=2cbe114ba3"></script>
 </body>
 </html>
