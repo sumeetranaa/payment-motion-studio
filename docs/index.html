@@ -7,10 +7,19 @@
 <meta name="description" content="Design the coin animation that plays after someone pays, and export it as JSON.">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/studio.css?v=1def29d5a2">
+<link rel="stylesheet" href="assets/studio.css?v=d722e64601">
 <link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('intro-active');setTimeout(() => document.documentElement.classList.remove('intro-active'), 10000);</script>
 </head>
 <body>
+<section class="app-intro" id="app-intro" aria-label="Welcome to Payment Motion Studio">
+  <div class="intro-content">
+    <div class="intro-art" aria-hidden="true"><canvas id="intro-coin" width="520" height="520"></canvas><span class="intro-flat" id="intro-flat">₹</span></div>
+    <h2>Payment Motion Studio</h2>
+    <p>Design your payment animation.<br>Export it straight to your device.</p>
+  </div>
+  <button type="button" class="intro-skip" id="intro-skip">Open studio <span aria-hidden="true">↗</span></button>
+</section>
 <header class="top">
   <div class="title">
     <h1><span class="mark" aria-hidden="true"></span>Payment Motion Studio</h1>
@@ -128,6 +137,6 @@
 </script>
 <div class="info-pop" id="info" role="dialog" aria-label="About this section" tabindex="-1" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="assets/studio.js?v=1def29d5a2"></script>
+<script type="module" src="assets/studio.js?v=d722e64601"></script>
 </body>
 </html>

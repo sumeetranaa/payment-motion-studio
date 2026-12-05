@@ -11,6 +11,7 @@ import { frameAt, durationOf, BEATS, keyframes, WORLD_H, REST, TIME, DEFAULT_CUR
 import { RIPPLE_STYLES, RIPPLE_COLOR, rippleRing } from './ripple.js';
 import { buildLottie } from './lottie.js';
 import { SOUND_STYLES, scheduleSound, soundEvents, renderWav } from './sound.js';
+import { showIntroduction } from './intro.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -821,6 +822,7 @@ async function main() {
     layoutPhone();
   });
 
+  await showIntroduction({ stage, sourceCanvas: $('gl'), restore: layoutPhone, reduced: motionPref.reduced });
   const still = new URLSearchParams(location.search).has('still'); // capture mode
   if (still) { state.t = durationOf(recipe); render(); }
   else { play(); scheduleWarm(); }
@@ -872,6 +874,7 @@ async function main() {
 }
 
 main().catch((e) => {
+  document.documentElement.classList.remove('intro-active');
   console.error(e);
   window.__pm = { ready: true, error: String(e) };
 });
