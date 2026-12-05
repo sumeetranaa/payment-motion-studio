@@ -788,6 +788,10 @@ async function main() {
       ctx.drawImage($('gl'), (cx - radius) * ratio, (cy - radius) * ratio, radius * 2 * ratio, radius * 2 * ratio, 0, 0, canvas.width, canvas.height);
       canvas.hidden = false;
       canvas.previousElementSibling.hidden = true;
+      // The tab and saved-to-home-screen mark use this exact rendered coin.
+      const icon = canvas.toDataURL('image/png');
+      document.querySelector('link[rel="icon"]').href = icon;
+      document.querySelector('link[rel="apple-touch-icon"]').href = icon;
     }
     render();
   }
